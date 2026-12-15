@@ -38,6 +38,6 @@ data class MembershipInput(
 )
 
 data class MembershipUpdate(
-	val startDate: LocalDate,
+	val startDate: LocalDate? = null,
 	val endDate: LocalDate? = null,
 )

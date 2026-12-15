@@ -1,5 +1,6 @@
 package org.hack4impact.api.chapters
 
+import org.hack4impact.api.Source
 import org.hack4impact.api.TestData
 import org.hack4impact.api.TestcontainersConfiguration
 import org.hack4impact.api.volunteers.Volunteer
@@ -21,7 +22,11 @@ import org.springframework.test.web.servlet.put
 @SpringBootTest
 @AutoConfigureMockMvc
 @WithMockUser
-class MembershipControllerTests(@Autowired private val mvc: MockMvc, @Autowired private val data: TestData) {
+class MembershipControllerTests(
+	@Autowired private val mvc: MockMvc,
+	@Autowired private val data: TestData,
+	@Autowired private val memberships: MembershipRepository,
+) {
 	private lateinit var umd: Chapter
 	private lateinit var ada: Volunteer
 
@@ -61,6 +66,19 @@ class MembershipControllerTests(@Autowired private val mvc: MockMvc, @Autowired 
 	fun `a volunteer has one open chapter membership`() {
 		add("""{"volunteerId": "${ada.id}"}""").andExpect { status { isCreated() } }
 		add("""{"volunteerId": "${ada.id}"}""").andExpect { status { isConflict() } }
+	}
+
+	@Test
+	fun `an imported membership without a start date can be ended`() {
+		val membership = memberships.save(data.membership(umd, ada).copy(source = Source.imported, startDate = null))
+
+		mvc.put("/api/chapters/umd/memberships/${membership.id}") {
+			contentType = MediaType.APPLICATION_JSON
+			content = """{"endDate": "2026-05-15"}"""
+		}.andExpect {
+			status { isOk() }
+			jsonPath("$.endDate") { value("2026-05-15") }
+		}
 	}
 
 	@Test

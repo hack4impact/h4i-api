@@ -48,3 +48,11 @@ data class EngagementInput(
 	val startDate: LocalDate,
 	val endDate: LocalDate? = null,
 )
+
+data class EngagementUpdate(
+	val projectId: UUID? = null,
+	val partnerId: UUID? = null,
+	val status: EngagementStatus,
+	val startDate: LocalDate? = null,
+	val endDate: LocalDate? = null,
+)

@@ -1,5 +1,6 @@
 package org.hack4impact.api.engagements
 
+import org.hack4impact.api.Source
 import org.hack4impact.api.TestData
 import org.hack4impact.api.TestcontainersConfiguration
 import org.hack4impact.api.chapters.Chapter
@@ -23,7 +24,11 @@ import org.springframework.test.web.servlet.put
 @SpringBootTest
 @AutoConfigureMockMvc
 @WithMockUser
-class EngagementControllerTests(@Autowired private val mvc: MockMvc, @Autowired private val data: TestData) {
+class EngagementControllerTests(
+	@Autowired private val mvc: MockMvc,
+	@Autowired private val data: TestData,
+	@Autowired private val engagements: EngagementRepository,
+) {
 	private lateinit var umd: Chapter
 	private lateinit var rise: Project
 	private lateinit var foodBank: Partner
@@ -74,6 +79,21 @@ class EngagementControllerTests(@Autowired private val mvc: MockMvc, @Autowired 
 		create("""{"projectId": "${rise.id}", "partnerId": "${foodBank.id}", "startDate": "2026-01-15", "status": "active"}""").andExpect { status { isBadRequest() } }
 		create("""{"projectId": "${data.project("Pantry").id}", "partnerId": "00000000-0000-0000-0000-000000000000", "startDate": "2026-01-15", "status": "active"}""")
 			.andExpect { status { isBadRequest() } }
+	}
+
+	@Test
+	fun `an imported engagement without a start date or partner can be ended`() {
+		val engagement = engagements.save(
+			data.engagement(umd, rise, foodBank).copy(source = Source.imported, startDate = null, partnerId = null),
+		)
+
+		mvc.put("/api/chapters/umd/engagements/${engagement.id}") {
+			contentType = MediaType.APPLICATION_JSON
+			content = """{"projectId": "${rise.id}", "endDate": "2026-05-15", "status": "completed"}"""
+		}.andExpect {
+			status { isOk() }
+			jsonPath("$.endDate") { value("2026-05-15") }
+		}
 	}
 
 	@Test

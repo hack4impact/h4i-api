@@ -73,15 +73,17 @@ The database starts empty. To load a copy of production without personal details
    ```
 
 2. Copy the file to the staging folder. From your own machine, `scp -3 production:h4i.sql.gz staging:` copies it between the servers.
-3. On staging, replace the database. The first command deletes staging's current data. If the load fails, stop there and don't run the commands after it.
+3. On staging, replace the database. The first command deletes staging's current data. If a command fails, the rest don't run.
 
    ```sh
-   docker compose down -v
-   docker compose up -d db --wait
-   gunzip -c h4i.sql.gz | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U h4i_migrator -d h4i_staging
-   docker compose exec -T db psql -U h4i_migrator -d h4i_staging < anonymize.sql
+   docker compose down -v &&
+   docker compose up -d db --wait &&
+   gunzip -c h4i.sql.gz | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U h4i_migrator -d h4i_staging &&
+   docker compose exec -T db psql -U h4i_migrator -d h4i_staging < anonymize.sql &&
    docker compose up -d --pull always --wait
    ```
+
+   After a failure, run `docker compose down -v` before trying again. The database may still hold real personal details, and starting the API would expose them.
 
 4. Delete `h4i.sql.gz` from both servers, because it contains real personal details.
 

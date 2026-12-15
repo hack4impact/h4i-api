@@ -38,7 +38,7 @@ class EngagementController(
 	@ResponseStatus(HttpStatus.CREATED)
 	fun create(@PathVariable code: String, @RequestBody input: EngagementInput): Engagement {
 		val chapter = chapters.findByCodeOrThrow(code)
-		requireReferencesExist(input)
+		requireReferencesExist(input.projectId, input.partnerId)
 		val engagement = Engagement(
 			chapterId = chapter.id!!,
 			projectId = input.projectId,
@@ -52,9 +52,9 @@ class EngagementController(
 	}
 
 	@PutMapping("/{id}")
-	fun update(@PathVariable code: String, @PathVariable id: UUID, @RequestBody input: EngagementInput): Engagement {
+	fun update(@PathVariable code: String, @PathVariable id: UUID, @RequestBody input: EngagementUpdate): Engagement {
 		val chapter = chapters.findByCodeOrThrow(code)
-		requireReferencesExist(input)
+		requireReferencesExist(input.projectId, input.partnerId)
 		val engagement = engagements.findInChapterOrThrow(chapter, id).copy(
 			projectId = input.projectId,
 			partnerId = input.partnerId,
@@ -71,12 +71,12 @@ class EngagementController(
 		engagements.delete(engagements.findInChapterOrThrow(chapters.findByCodeOrThrow(code), id))
 	}
 
-	private fun requireReferencesExist(input: EngagementInput) {
-		if (!projects.existsByIdAndDeletedAtIsNull(input.projectId)) {
-			throw ResponseStatusException(HttpStatus.BAD_REQUEST, "No project ${input.projectId}")
+	private fun requireReferencesExist(projectId: UUID?, partnerId: UUID?) {
+		if (projectId != null && !projects.existsByIdAndDeletedAtIsNull(projectId)) {
+			throw ResponseStatusException(HttpStatus.BAD_REQUEST, "No project $projectId")
 		}
-		if (!partners.existsByIdAndDeletedAtIsNull(input.partnerId)) {
-			throw ResponseStatusException(HttpStatus.BAD_REQUEST, "No partner ${input.partnerId}")
+		if (partnerId != null && !partners.existsByIdAndDeletedAtIsNull(partnerId)) {
+			throw ResponseStatusException(HttpStatus.BAD_REQUEST, "No partner $partnerId")
 		}
 	}
 }
