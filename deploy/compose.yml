@@ -1,0 +1,32 @@
+name: h4i-api
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: h4i
+      POSTGRES_USER: h4i
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "h4i", "-d", "h4i"]
+      interval: 5s
+      retries: 10
+
+  api:
+    image: ghcr.io/hack4impact/h4i-api:${API_TAG:-main}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/h4i
+      SPRING_DATASOURCE_USERNAME: h4i
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      API_AUDIENCES: ${API_AUDIENCES:?set API_AUDIENCES in .env}
+    ports:
+      - "127.0.0.1:${API_PORT:-8082}:8080"
+
+volumes:
+  db-data:

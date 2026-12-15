@@ -1,0 +1,55 @@
+package org.hack4impact.api.projects
+
+import org.hack4impact.api.TestData
+import org.hack4impact.api.TestcontainersConfiguration
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Import
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.get
+
+@Import(TestcontainersConfiguration::class, TestData::class)
+@SpringBootTest
+@AutoConfigureMockMvc
+class PublicProjectControllerTests(
+	@Autowired private val mvc: MockMvc,
+	@Autowired private val data: TestData,
+	@Autowired private val projects: ProjectRepository,
+	@Autowired private val artifacts: ProjectArtifactRepository,
+) {
+	@BeforeEach
+	fun setUp() {
+		data.clear()
+	}
+
+	@Test
+	fun `lists approved projects without private fields`() {
+		val rise = projects.save(data.project("Rise").copy(status = ProjectStatus.approved, notes = "Private"))
+		val pantry = data.project("Pantry")
+
+		mvc.get("/api/public/projects").andExpect {
+			jsonPath("$.length()") { value(1) }
+			jsonPath("$[0].name") { value("Rise") }
+			jsonPath("$[0].status") { doesNotExist() }
+			jsonPath("$[0].notes") { doesNotExist() }
+		}
+		mvc.get("/api/public/projects/${rise.id}").andExpect { status { isOk() } }
+		mvc.get("/api/public/projects/${pantry.id}").andExpect { status { isNotFound() } }
+	}
+
+	@Test
+	fun `lists an approved project's artifacts`() {
+		val rise = projects.save(data.project("Rise").copy(status = ProjectStatus.approved))
+		val pantry = data.project("Pantry")
+		artifacts.save(ProjectArtifact(projectId = rise.id!!, type = ArtifactType.live, link = "https://rise.org"))
+
+		mvc.get("/api/public/projects/${rise.id}/artifacts").andExpect {
+			jsonPath("$.length()") { value(1) }
+			jsonPath("$[0].link") { value("https://rise.org") }
+		}
+		mvc.get("/api/public/projects/${pantry.id}/artifacts").andExpect { status { isNotFound() } }
+	}
+}

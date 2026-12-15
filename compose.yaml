@@ -1,0 +1,9 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: h4i
+      POSTGRES_USER: h4i
+      POSTGRES_PASSWORD: h4i
+    ports:
+      - "5432"

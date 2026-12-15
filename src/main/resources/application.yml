@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: h4i-api
+  mvc:
+    problemdetails:
+      enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://accounts.google.com
+          audiences: ${API_AUDIENCES}
+
+info:
+  app:
+    version: ${API_VERSION:dev}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true

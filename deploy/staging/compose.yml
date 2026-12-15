@@ -1,0 +1,37 @@
+name: h4i-api-staging
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      MIGRATOR_PASSWORD: ${MIGRATOR_PASSWORD:?set MIGRATOR_PASSWORD in .env}
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?set API_DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "h4i_staging"]
+      interval: 5s
+      retries: 10
+
+  api:
+    image: ghcr.io/hack4impact/h4i-api:${API_TAG:-develop}
+    restart: unless-stopped
+    mem_limit: 512m
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/h4i_staging
+      SPRING_DATASOURCE_USERNAME: h4i_api
+      SPRING_DATASOURCE_PASSWORD: ${API_DB_PASSWORD}
+      SPRING_FLYWAY_USER: h4i_migrator
+      SPRING_FLYWAY_PASSWORD: ${MIGRATOR_PASSWORD}
+      SPRING_FLYWAY_BASELINE_ON_MIGRATE: "true"
+      API_AUDIENCES: ${API_AUDIENCES:?set API_AUDIENCES in .env}
+    ports:
+      - "127.0.0.1:${API_PORT:-8083}:8080"
+
+volumes:
+  db-data:
