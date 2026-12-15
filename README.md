@@ -7,8 +7,8 @@ The API for Hack4Impact's volunteers, chapters, partners and projects. It's writ
 In order to run the code locally, you'll need to install these first:
 
 - [Git](https://git-scm.com/downloads), to download the code. On Windows it includes Git Bash, which runs the commands below.
-- [JDK 25](https://adoptium.net/temurin/releases/?version=25). Gradle and the API both run on Java. The repo includes Gradle.
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/). The tests and the local API both run PostgreSQL in Docker. You'll need to keep this running during development.
+- [JDK 25](https://adoptium.net/temurin/releases/?version=25). The repo includes Gradle. Gradle and the API both run on Java.
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/). The tests and the local API both run PostgreSQL in Docker. You'll need to keep the Docker running during development.
 
 Download the code:
 
@@ -43,7 +43,7 @@ To check that the API is running, open `http://localhost:8080/api/public/chapter
 
 To look at the local database, open pgAdmin at `http://localhost:5051` while the API is running. Open the `h4i` server and enter the password `h4i`.
 
-pgAdmin uses the `h4i_browser` account, which can read and edit rows but can't change the tables. To change the tables, add a [Flyway](https://documentation.red-gate.com/flyway) migration to `src/main/resources/db/migration`, named like `V2__add_chapter_region.sql`. It runs the next time the API starts. Don't edit a migration that has already been merged. Add a new one instead.
+pgAdmin uses the `h4i_browser` account, which can read and edit rows but can't change the tables. To change the tables, add a [Flyway](https://documentation.red-gate.com/flyway) migration to `src/main/resources/db/migration`, named like `V2__add_chapter_region.sql`. It runs the next time the API starts. Don't edit a migration that has already been merged, add a new one instead.
 
 If you ran the API before pgAdmin was added, run `docker compose down -v` once to create the new account. This deletes your local data.
 
@@ -77,8 +77,8 @@ The database starts empty. To load a copy of production without personal details
    docker exec <postgres-container> pg_dump -U <user> --no-owner --no-privileges <database> | gzip > h4i.sql.gz
    ```
 
-2. Copy the file to the staging folder. From your own machine, `scp -3 production:h4i.sql.gz staging:` copies it between the servers.
-3. On staging, replace the database. The first command deletes staging's current data. If a command fails, the rest don't run.
+2. Copy the file to the staging folder. From your own machine, `scp -3 production:h4i.sql.gz staging:` copies it between the servers. You'll have to use your own access credential for this. If you don't have access, feel free to message Khoa in Slack.
+3. On staging, replace the database with the following commands.
 
    ```sh
    docker compose down -v &&
@@ -90,7 +90,7 @@ The database starts empty. To load a copy of production without personal details
 
    After a failure, run `docker compose down -v` before trying again. The database may still hold real personal details, and starting the API would expose them.
 
-4. Delete `h4i.sql.gz` from both servers, because it contains real personal details.
+4. Delete `h4i.sql.gz` from both servers.
 
 ### Production
 
@@ -109,7 +109,9 @@ Start or update it from that folder:
 docker compose up -d --pull always --wait
 ```
 
-The API only listens on `127.0.0.1`, so it needs a reverse proxy such as Caddy in front of it.
+The API only listens on `127.0.0.1`, so it needs a reverse proxy such as Caddy in front of it. Reference the hardening documentation and instructions for how to set that up first.
+
+For production applications consuming this API, you'll need to setup a OAuth client under the API project in Google Cloud in order to get proper authentication and authorization. Contact Khoa in order to get approval for and help with this.
 
 ## API
 
