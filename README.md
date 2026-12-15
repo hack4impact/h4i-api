@@ -4,11 +4,11 @@ The API for Hack4Impact's volunteers, chapters, partners and projects. It's writ
 
 ## Run
 
-Install these first:
+In order to run the code locally, you'll need to install these first:
 
 - [Git](https://git-scm.com/downloads), to download the code. On Windows it includes Git Bash, which runs the commands below.
-- [JDK 25](https://adoptium.net/temurin/releases/?version=25), because Gradle and the API both run on Java. Gradle itself comes with the repo.
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/), because the tests and the local API each start their own PostgreSQL in a container. Keep it running while you work.
+- [JDK 25](https://adoptium.net/temurin/releases/?version=25). Gradle and the API both run on Java. The repo includes Gradle.
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/). The tests and the local API both run PostgreSQL in Docker. You'll need to keep this running during development.
 
 Download the code:
 
@@ -23,32 +23,41 @@ Compile and run the tests:
 ./gradlew build
 ```
 
-Start PostgreSQL and the API on `http://localhost:8080`:
+Create your settings file:
 
 ```sh
-API_AUDIENCES=<client-id> ./gradlew bootRun
+cp .env.example .env
 ```
 
-`API_AUDIENCES` is the [Google OAuth client ID](https://console.cloud.google.com/apis/credentials) that sign-in tokens must be issued to. The API won't start without it, but any text works if you only need the public paths.
+In `.env`, set `API_AUDIENCES` to the [Google OAuth client ID](https://console.cloud.google.com/apis/credentials) that sign-in tokens must be issued to. If you are working on `h4i-web` for example, you'll want the development client ID for that app. If you're just working on the public paths, you can leave the example value. Separate multiple client IDs with commas.
 
-To check that it's running, open `http://localhost:8080/api/public/chapters`. A new database returns an empty list, `[]`.
+Start PostgreSQL, pgAdmin and the API:
+
+```sh
+./gradlew bootRun
+```
+
+To check that the API is running, open `http://localhost:8080/api/public/chapters`. A new database should return an empty list, `[]`.
+
+### Database
+
+To look at the local database, open pgAdmin at `http://localhost:5051` while the API is running. Open the `h4i` server and enter the password `h4i`.
+
+pgAdmin uses the `h4i_browser` account, which can read and edit rows but can't change the tables. To change the tables, add a [Flyway](https://documentation.red-gate.com/flyway) migration to `src/main/resources/db/migration`, named like `V2__add_chapter_region.sql`. It runs the next time the API starts. Don't edit a migration that has already been merged. Add a new one instead.
+
+If you ran the API before pgAdmin was added, run `docker compose down -v` once to create the new account. This deletes your local data.
 
 ## Deploy
 
-A push to `main`, `develop` or `khoa` that passes the tests publishes `ghcr.io/hack4impact/h4i-api`, tagged with the branch name and the commit SHA. Servers download that image, so they don't need the code or Java.
+Currently any push to `main`, `develop` or `khoa` that passes the tests publishes `ghcr.io/hack4impact/h4i-api`, tagged with the branch name and the commit SHA. The servers that host the API download the image by running the `compose.yml` files in this repository.
 
-If the image is private, first run `docker login ghcr.io` on the server with a token that can read packages.
+Note: This image is public. If we ever make it private, we'll need to run `docker login ghcr.io` on the server with a token that can read packages.
 
-### Production
+### Staging
 
-Put `deploy/compose.yml` in a folder on the server, next to a `.env` file with these settings:
+There is a staging version of the API at [api-staging.hack4impact.org](https://api-staging.hack4impact.org). Pushes and merges to `khoa` (`develop` in the future) will re-run the CI and publish a new image of the API. However, the staging server does not update automatically. Currently that has to be done manually.
 
-| Setting         | Value                                                                        |
-| --------------- | ---------------------------------------------------------------------------- |
-| `DB_PASSWORD`   | Database password                                                            |
-| `API_AUDIENCES` | Google client IDs, separated by commas                                       |
-| `API_TAG`       | Optional image tag, `main` by default. Use a commit SHA to pin or roll back. |
-| `API_PORT`      | Optional local port, `8082` by default                                       |
+If you need to set up the staging server again, first follow the hardening instructions. Then copy the contents of `deploy/staging` to a folder on the server, copy `.env.example` to `.env` and fill it in.
 
 Start or update it from that folder:
 
@@ -56,11 +65,7 @@ Start or update it from that folder:
 docker compose up -d --pull always --wait
 ```
 
-The API only listens on `127.0.0.1`, so it needs a reverse proxy such as Caddy in front of it.
-
-### Staging
-
-Copy the contents of `deploy/staging` to a folder on the staging server. Copy `.env.example` to `.env`, fill it in, and start it with the same command as production. It listens on `127.0.0.1:8083`.
+It should listen on `127.0.0.1:8083`.
 
 Staging has its own database with two accounts. `h4i_migrator` owns the tables and runs migrations. The API uses `h4i_api`, which can read and write rows but can't change the tables.
 
@@ -86,6 +91,25 @@ The database starts empty. To load a copy of production without personal details
    After a failure, run `docker compose down -v` before trying again. The database may still hold real personal details, and starting the API would expose them.
 
 4. Delete `h4i.sql.gz` from both servers, because it contains real personal details.
+
+### Production
+
+Put `deploy/compose.yml` in a folder on the server, next to a `.env` file with these settings:
+
+| Setting         | Value                                                                        |
+| --------------- | ---------------------------------------------------------------------------- |
+| `DB_PASSWORD`   | Database password                                                            |
+| `API_AUDIENCES` | Google client IDs, separated by commas                                       |
+| `API_TAG`       | Optional image tag, `main` by default. Use a commit SHA to pin or roll back. |
+| `API_PORT`      | Optional local port, `8082` by default                                       |
+
+Start or update it from that folder:
+
+```sh
+docker compose up -d --pull always --wait
+```
+
+The API only listens on `127.0.0.1`, so it needs a reverse proxy such as Caddy in front of it.
 
 ## API
 
@@ -115,36 +139,36 @@ These need a Google ID token from a verified `@hack4impact.org` account, sent as
 
 Each path below is a list that supports `GET` and `POST`. Add `/{id}` for one item, which supports `GET`, `PUT` and `DELETE`. Chapters use their `code` instead of an ID.
 
-| Path                                                | Notes                                                                |
-| --------------------------------------------------- | -------------------------------------------------------------------- |
-| `/api/volunteers`                                   |                                                                      |
-| `/api/volunteers/{id}/emails`                       |                                                                      |
-| `/api/volunteers/{id}/accounts`                     |                                                                      |
-| `/api/volunteers/{id}/academic-profiles`            |                                                                      |
-| `/api/volunteers/{id}/professional-profiles`        |                                                                      |
-| `/api/chapters`                                     |                                                                      |
-| `/api/chapters/{code}/memberships`                  | Past and current                                                     |
-| `/api/chapters/{code}/leadership-assignments`       | Past and current                                                     |
-| `/api/chapters/{code}/engagements`                  | Past and current. Links a chapter to a project and partner.          |
-| `/api/chapters/{code}/engagements/{id}/assignments` | Past and current. Links a volunteer to an engagement.                |
-| `/api/projects`                                     |                                                                      |
-| `/api/projects/{id}/artifacts`                      |                                                                      |
-| `/api/project-roles`                                |                                                                      |
-| `/api/partners`                                     |                                                                      |
-| `/api/partners/{id}/contacts`                       |                                                                      |
-| `/api/institutions`                                 |                                                                      |
-| `/api/institutions/{id}/terms`                      |                                                                      |
-| `/api/addresses`                                    |                                                                      |
-| `/api/leadership-roles`                             | `areas` is a list of leadership area IDs                             |
-| `/api/leadership-areas`                             |                                                                      |
+| Path                                                | Notes                                                       |
+| --------------------------------------------------- | ----------------------------------------------------------- |
+| `/api/volunteers`                                   |                                                             |
+| `/api/volunteers/{id}/emails`                       |                                                             |
+| `/api/volunteers/{id}/accounts`                     |                                                             |
+| `/api/volunteers/{id}/academic-profiles`            |                                                             |
+| `/api/volunteers/{id}/professional-profiles`        |                                                             |
+| `/api/chapters`                                     |                                                             |
+| `/api/chapters/{code}/memberships`                  | Past and current                                            |
+| `/api/chapters/{code}/leadership-assignments`       | Past and current                                            |
+| `/api/chapters/{code}/engagements`                  | Past and current. Links a chapter to a project and partner. |
+| `/api/chapters/{code}/engagements/{id}/assignments` | Past and current. Links a volunteer to an engagement.       |
+| `/api/projects`                                     |                                                             |
+| `/api/projects/{id}/artifacts`                      |                                                             |
+| `/api/project-roles`                                |                                                             |
+| `/api/partners`                                     |                                                             |
+| `/api/partners/{id}/contacts`                       |                                                             |
+| `/api/institutions`                                 |                                                             |
+| `/api/institutions/{id}/terms`                      |                                                             |
+| `/api/addresses`                                    |                                                             |
+| `/api/leadership-roles`                             | `areas` is a list of leadership area IDs                    |
+| `/api/leadership-areas`                             |                                                             |
 
 These lists only support `GET`:
 
-| Path                                                                            | Shows                        |
-| ------------------------------------------------------------------------------- | ---------------------------- |
-| `/api/chapters/{code}/volunteers`, `/leaders`, `/projects`, `/partners`         | Current ones                 |
-| `/api/volunteers/{id}/projects`                                                 | Current ones                 |
-| `/api/projects/{id}/engagements`                                                | Past and current engagements |
+| Path                                                                    | Shows                        |
+| ----------------------------------------------------------------------- | ---------------------------- |
+| `/api/chapters/{code}/volunteers`, `/leaders`, `/projects`, `/partners` | Current ones                 |
+| `/api/volunteers/{id}/projects`                                         | Current ones                 |
+| `/api/projects/{id}/engagements`                                        | Past and current engagements |
 
 `PUT` replaces the whole item, so send every field. Optional fields you leave out are cleared.
 

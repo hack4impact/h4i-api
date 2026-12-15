@@ -1,0 +1,12 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "h4i",
+      "Group": "Local",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "h4i",
+      "Username": "h4i_browser"
+    }
+  }
+}

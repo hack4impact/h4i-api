@@ -7,3 +7,19 @@ services:
       POSTGRES_PASSWORD: h4i
     ports:
       - "5432"
+    volumes:
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+
+  pgadmin:
+    image: dpage/pgadmin4:9
+    environment:
+      PGADMIN_DEFAULT_EMAIL: dev@example.com
+      PGADMIN_DEFAULT_PASSWORD: h4i
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "127.0.0.1:5051:80"
+    volumes:
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
+    labels:
+      org.springframework.boot.readiness-check.tcp.disable: "true"

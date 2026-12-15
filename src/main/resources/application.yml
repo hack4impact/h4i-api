@@ -1,6 +1,8 @@
 spring:
   application:
     name: h4i-api
+  config:
+    import: optional:file:.env[.properties]
   mvc:
     problemdetails:
       enabled: true
