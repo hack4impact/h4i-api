@@ -54,11 +54,11 @@ class PartnerControllerTests(@Autowired private val mvc: MockMvc, @Autowired pri
 	}
 
 	@Test
-	fun `names are unique until deleted`() {
+	fun `names are unique regardless of case until deleted`() {
 		val partner = data.partner("Library")
-		create("""{"name": "Library", "status": "active"}""").andExpect { status { isConflict() } }
+		create("""{"name": "LIBRARY", "status": "active"}""").andExpect { status { isConflict() } }
 
 		mvc.delete("/api/partners/${partner.id}")
-		create("""{"name": "Library", "status": "active"}""").andExpect { status { isCreated() } }
+		create("""{"name": "LIBRARY", "status": "active"}""").andExpect { status { isCreated() } }
 	}
 }
