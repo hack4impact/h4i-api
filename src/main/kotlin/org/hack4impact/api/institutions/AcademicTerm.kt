@@ -3,7 +3,6 @@ package org.hack4impact.api.institutions
 import jakarta.validation.constraints.NotBlank
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.Id
-import org.springframework.data.annotation.LastModifiedDate
 import org.springframework.data.relational.core.mapping.Table
 import org.springframework.data.repository.ListCrudRepository
 import java.time.Instant
@@ -22,7 +21,6 @@ data class AcademicTerm(
 	val startDate: LocalDate,
 	val endDate: LocalDate,
 	@CreatedDate val createdAt: Instant? = null,
-	@LastModifiedDate val updatedAt: Instant? = null,
 )
 
 interface AcademicTermRepository : ListCrudRepository<AcademicTerm, UUID> {

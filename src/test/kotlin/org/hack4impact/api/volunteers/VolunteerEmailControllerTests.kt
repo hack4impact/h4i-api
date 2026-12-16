@@ -75,7 +75,7 @@ class VolunteerEmailControllerTests(
 		add("""{"email": "ada@example.org", "type": "personal", "isPrimary": true}""").andExpect { status { isCreated() } }
 		add("""{"email": "ada@example.org", "type": "personal", "isPrimary": false}""").andExpect {
 			status { isConflict() }
-			jsonPath("$.constraint") { value("volunteer_emails_email_source_key") }
+			jsonPath("$.constraint") { value("unique_emails") }
 		}
 		add("""{"email": "ada@other.org", "type": "personal", "isPrimary": true}""").andExpect {
 			status { isConflict() }
