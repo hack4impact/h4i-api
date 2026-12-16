@@ -75,4 +75,17 @@ class VolunteerAccountControllerTests(
 			content = """{"provider": "github", "externalId": "ada"}"""
 		}.andExpect { status { isConflict() } }
 	}
+
+	@Test
+	fun `a registered account can match an imported one`() {
+		accounts.save(
+			VolunteerAccount(
+				volunteerId = data.volunteer("Imported Ada").id!!,
+				provider = AccountProvider.google,
+				externalId = "123",
+				source = Source.imported,
+			),
+		)
+		add("""{"provider": "google", "externalId": "123"}""").andExpect { status { isCreated() } }
+	}
 }

@@ -43,7 +43,7 @@ To check that the API is running, open `http://localhost:8080/api/public/chapter
 
 To look at the local database, open pgAdmin at `http://localhost:5051` while the API is running. Open the `h4i` server and enter the password `h4i`.
 
-pgAdmin uses the `h4i_browser` account, which can read and edit rows but can't change the tables. To change the tables, add a [Flyway](https://documentation.red-gate.com/flyway) migration to `src/main/resources/db/migration`, named like `V2__add_chapter_region.sql`. It runs the next time the API starts. Don't edit a migration that has already been merged, add a new one instead.
+pgAdmin uses the `h4i_browser` account, which can read and edit rows but can't change the tables. To change the tables, add a [Flyway](https://documentation.red-gate.com/flyway) migration to `src/main/resources/db/migration`, named like `V3__add_chapter_region.sql`. It runs the next time the API starts. Don't edit a migration that has already been merged, add a new one instead.
 
 If you ran the API before pgAdmin was added, run `docker compose down -v` once to create the new account. This deletes your local data.
 

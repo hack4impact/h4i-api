@@ -75,12 +75,26 @@ class VolunteerEmailControllerTests(
 		add("""{"email": "ada@example.org", "type": "personal", "isPrimary": true}""").andExpect { status { isCreated() } }
 		add("""{"email": "ada@example.org", "type": "personal", "isPrimary": false}""").andExpect {
 			status { isConflict() }
-			jsonPath("$.constraint") { value("volunteer_emails_email_key") }
+			jsonPath("$.constraint") { value("volunteer_emails_email_source_key") }
 		}
 		add("""{"email": "ada@other.org", "type": "personal", "isPrimary": true}""").andExpect {
 			status { isConflict() }
 			jsonPath("$.constraint") { value("one_primary_email_per_volunteer") }
 		}
+	}
+
+	@Test
+	fun `a registered email can match an imported one`() {
+		emails.save(
+			VolunteerEmail(
+				volunteerId = data.volunteer("Imported Ada").id!!,
+				email = "ada@example.org",
+				type = EmailType.personal,
+				isPrimary = true,
+				source = Source.imported,
+			),
+		)
+		add("""{"email": "ada@example.org", "type": "personal", "isPrimary": true}""").andExpect { status { isCreated() } }
 	}
 
 	@Test
