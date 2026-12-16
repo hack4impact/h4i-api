@@ -113,6 +113,8 @@ The API only listens on `127.0.0.1`, so it needs a reverse proxy such as Caddy i
 
 For production applications consuming this API, you'll need to setup a OAuth client under the API project in Google Cloud in order to get proper authentication and authorization. Contact Khoa in order to get approval for and help with this.
 
+There is a pgAdmin instance of the Postgres database that you can access. You'll need to `ssh` into the server using `ssh -N -L 5050:127.0.0.1:8080 you@staging` and your credentials.
+
 ## API
 
 Requests and responses are JSON. Errors use the [problem details](https://www.rfc-editor.org/rfc/rfc9457) format. If a request breaks a database rule, `constraint` names the rule when the database reports one.
