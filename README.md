@@ -121,6 +121,8 @@ Requests and responses are JSON. Errors use the [problem details](https://www.rf
 
 `/actuator/health/readiness` shows whether the API is ready, and `/actuator/info` shows its version.
 
+The full reference is at `/swagger-ui.html`, where you can try requests with a Google ID token, and the OpenAPI spec it's built from is at `/v3/api-docs`.
+
 ### Public paths
 
 These only support `GET` and don't need a token.

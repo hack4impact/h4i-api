@@ -20,6 +20,9 @@ class SecurityConfiguration {
 				authorize("/actuator/health/**", permitAll)
 				authorize("/actuator/info", permitAll)
 				authorize("/error", permitAll)
+				authorize("/v3/api-docs/**", permitAll)
+				authorize("/swagger-ui/**", permitAll)
+				authorize("/swagger-ui.html", permitAll)
 				authorize(anyRequest, authenticated)
 			}
 			oauth2ResourceServer { jwt { } }
