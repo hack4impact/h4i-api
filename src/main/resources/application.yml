@@ -16,6 +16,9 @@ spring:
     events:
       completion-mode: delete
       republish-outstanding-events-on-restart: true
+      jdbc:
+        schema-initialization:
+          enabled: false
 
 api:
   admins: ${API_ADMINS:}
