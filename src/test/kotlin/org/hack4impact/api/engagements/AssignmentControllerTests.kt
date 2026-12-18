@@ -33,7 +33,7 @@ class AssignmentControllerTests(@Autowired private val mvc: MockMvc, @Autowired 
 		data.clear()
 		engagement = data.engagement(data.chapter("umd"), data.project("Rise"), data.partner("Food Bank"))
 		ada = data.volunteer("Ada")
-		developer = data.role("Developer")
+		developer = data.projectRole("Developer")
 		path = "/api/chapters/umd/engagements/${engagement.id}/assignments"
 	}
 
@@ -45,7 +45,7 @@ class AssignmentControllerTests(@Autowired private val mvc: MockMvc, @Autowired 
 	@Test
 	fun `adds, lists, updates and removes an assignment`() {
 		add("""{"volunteerId": "${ada.id}", "projectRoleId": "${developer.id}"}""").andExpect { status { isCreated() } }
-		val lead = data.role("Tech lead")
+		val lead = data.projectRole("Tech lead")
 		val assignment = data.assignment(engagement, data.volunteer("Grace"), developer)
 
 		mvc.get(path).andExpect { jsonPath("$.length()") { value(2) } }

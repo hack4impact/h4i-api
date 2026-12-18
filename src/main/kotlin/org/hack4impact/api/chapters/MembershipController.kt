@@ -24,16 +24,16 @@ class MembershipController(
 	private val memberships: MembershipRepository,
 	private val volunteers: VolunteerRepository,
 ) {
-	@PreAuthorize("@access.leads(#code)")
+	@PreAuthorize("@access.canSeeChapter(#code)")
 	@GetMapping
 	fun list(@PathVariable code: String): List<Membership> =
 		memberships.findByChapterId(chapters.findByCodeOrThrow(code).id!!)
 
-	@PreAuthorize("@access.leads(#code)")
+	@PreAuthorize("@access.canSeeChapter(#code)")
 	@GetMapping("/{id}")
 	fun get(@PathVariable code: String, @PathVariable id: UUID): Membership = findMembership(code, id)
 
-	@PreAuthorize("@access.canManage(#code, 'volunteers')")
+	@PreAuthorize("@access.canManageChapter(#code, 'volunteers')")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	fun create(@PathVariable code: String, @RequestBody input: MembershipInput): Membership {
@@ -50,7 +50,7 @@ class MembershipController(
 		return memberships.save(membership)
 	}
 
-	@PreAuthorize("@access.canManage(#code, 'volunteers')")
+	@PreAuthorize("@access.canManageChapter(#code, 'volunteers')")
 	@PutMapping("/{id}")
 	fun update(
 		@PathVariable code: String,
@@ -61,7 +61,7 @@ class MembershipController(
 		return memberships.save(membership)
 	}
 
-	@PreAuthorize("@access.canManage(#code, 'volunteers')")
+	@PreAuthorize("@access.canManageChapter(#code, 'volunteers')")
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	fun delete(@PathVariable code: String, @PathVariable id: UUID) {

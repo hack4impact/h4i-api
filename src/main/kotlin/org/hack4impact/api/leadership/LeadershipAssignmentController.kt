@@ -26,12 +26,12 @@ class LeadershipAssignmentController(
 	private val volunteers: VolunteerRepository,
 	private val roles: LeadershipRoleRepository,
 ) {
-	@PreAuthorize("@access.leads(#code)")
+	@PreAuthorize("@access.canSeeChapter(#code)")
 	@GetMapping
 	fun list(@PathVariable code: String): List<LeadershipAssignment> =
 		assignments.findByChapterId(chapters.findByCodeOrThrow(code).id!!)
 
-	@PreAuthorize("@access.leads(#code)")
+	@PreAuthorize("@access.canSeeChapter(#code)")
 	@GetMapping("/{id}")
 	fun get(@PathVariable code: String, @PathVariable id: UUID): LeadershipAssignment = findAssignment(code, id)
 

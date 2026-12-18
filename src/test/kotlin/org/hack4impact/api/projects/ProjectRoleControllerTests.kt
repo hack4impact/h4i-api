@@ -35,7 +35,7 @@ class ProjectRoleControllerTests(@Autowired private val mvc: MockMvc, @Autowired
 			status { isCreated() }
 			jsonPath("$.isLead") { value(false) }
 		}
-		val role = data.role("Tech lead")
+		val role = data.projectRole("Tech lead")
 
 		mvc.put("/api/project-roles/${role.id}") {
 			contentType = MediaType.APPLICATION_JSON

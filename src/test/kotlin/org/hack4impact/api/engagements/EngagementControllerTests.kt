@@ -99,7 +99,7 @@ class EngagementControllerTests(
 	@Test
 	fun `an engagement with assignments can't be deleted`() {
 		val engagement = data.engagement(umd, rise, foodBank)
-		data.assignment(engagement, data.volunteer("Ada"), data.role("Developer"))
+		data.assignment(engagement, data.volunteer("Ada"), data.projectRole("Developer"))
 		mvc.delete("/api/chapters/umd/engagements/${engagement.id}").andExpect { status { isConflict() } }
 	}
 }

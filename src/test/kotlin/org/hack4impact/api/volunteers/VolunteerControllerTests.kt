@@ -89,7 +89,7 @@ class VolunteerControllerTests(
 	fun `lists a volunteer's current projects`() {
 		val ada = data.volunteer("Ada")
 		val umd = data.chapter("umd")
-		val developer = data.role("Developer")
+		val developer = data.projectRole("Developer")
 		val foodBank = data.partner("Food Bank")
 		data.assignment(data.engagement(umd, data.project("Rise"), foodBank), ada, developer)
 		val ended = data.assignment(data.engagement(umd, data.project("Pantry"), foodBank), ada, developer)

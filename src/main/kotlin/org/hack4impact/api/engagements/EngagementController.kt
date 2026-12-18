@@ -29,23 +29,23 @@ class EngagementController(
 	private val partners: PartnerRepository,
 	private val access: Access,
 ) {
-	@PreAuthorize("@access.leads(#code)")
+	@PreAuthorize("@access.canSeeChapter(#code)")
 	@GetMapping
 	fun list(@PathVariable code: String): List<Engagement> =
 		engagements.findByChapterId(chapters.findByCodeOrThrow(code).id!!)
 
-	@PreAuthorize("@access.leads(#code)")
+	@PreAuthorize("@access.canSeeChapter(#code)")
 	@GetMapping("/{id}")
 	fun get(@PathVariable code: String, @PathVariable id: UUID): Engagement =
 		engagements.findInChapterOrThrow(chapters.findByCodeOrThrow(code), id)
 
-	@PreAuthorize("@access.canManage(#code, 'projects')")
+	@PreAuthorize("@access.canManageChapter(#code, 'projects')")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	fun create(@PathVariable code: String, @RequestBody input: EngagementInput): Engagement {
 		val chapter = chapters.findByCodeOrThrow(code)
 		requireReferencesExist(input.projectId, input.partnerId)
-		requireFree(chapter.id!!, input.projectId, input.partnerId)
+		requireNotTaken(chapter.id!!, input.projectId, input.partnerId)
 		val engagement = Engagement(
 			chapterId = chapter.id!!,
 			projectId = input.projectId,
@@ -58,13 +58,13 @@ class EngagementController(
 		return engagements.save(engagement)
 	}
 
-	@PreAuthorize("@access.canManage(#code, 'projects')")
+	@PreAuthorize("@access.canManageChapter(#code, 'projects')")
 	@PutMapping("/{id}")
 	fun update(@PathVariable code: String, @PathVariable id: UUID, @RequestBody input: EngagementUpdate): Engagement {
 		val chapter = chapters.findByCodeOrThrow(code)
 		requireReferencesExist(input.projectId, input.partnerId)
 		val current = engagements.findInChapterOrThrow(chapter, id)
-		requireFree(
+		requireNotTaken(
 			chapter.id!!,
 			input.projectId.takeIf { it != current.projectId },
 			input.partnerId.takeIf { it != current.partnerId },
@@ -79,14 +79,14 @@ class EngagementController(
 		return engagements.save(engagement)
 	}
 
-	@PreAuthorize("@access.canManage(#code, 'projects')")
+	@PreAuthorize("@access.canManageChapter(#code, 'projects')")
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	fun delete(@PathVariable code: String, @PathVariable id: UUID) {
 		engagements.delete(engagements.findInChapterOrThrow(chapters.findByCodeOrThrow(code), id))
 	}
 
-	private fun requireFree(chapterId: UUID, projectId: UUID?, partnerId: UUID?) {
+	private fun requireNotTaken(chapterId: UUID, projectId: UUID?, partnerId: UUID?) {
 		if (!access.isAdmin() && engagements.isTakenByAnotherChapter(chapterId, projectId, partnerId)) {
 			throw ResponseStatusException(
 				HttpStatus.FORBIDDEN,

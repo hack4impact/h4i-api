@@ -157,7 +157,7 @@ class TestData(
 		Project(name = name, description = null, status = ProjectStatus.draft, source = Source.registered, notes = null),
 	)
 
-	fun role(name: String, isLead: Boolean = false): ProjectRole = roles.save(ProjectRole(name = name, isLead = isLead))
+	fun projectRole(name: String, isLead: Boolean = false): ProjectRole = roles.save(ProjectRole(name = name, isLead = isLead))
 
 	fun engagement(chapter: Chapter, project: Project, partner: Partner): Engagement = engagements.save(
 		Engagement(

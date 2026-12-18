@@ -186,7 +186,7 @@ class AccessTests(
 		val engagement = data.engagement(umd, ours, partner)
 		data.engagement(gt, theirs, data.partner("School"))
 		leader("ada", LeadershipArea.projects)
-		data.assignment(engagement, member("lead"), data.role("Tech Lead", isLead = true))
+		data.assignment(engagement, member("lead"), data.projectRole("Tech Lead", isLead = true))
 		fun edit(project: Project, googleId: String) = mvc.put("/api/projects/${project.id}") {
 			with(signedInAs(googleId))
 			contentType = MediaType.APPLICATION_JSON
@@ -199,7 +199,7 @@ class AccessTests(
 		mvc.post("/api/chapters/umd/engagements/${engagement.id}/assignments") {
 			with(signedInAs("lead"))
 			contentType = MediaType.APPLICATION_JSON
-			content = """{"volunteerId": "${member("dev").id}", "projectRoleId": "${data.role("Developer").id}"}"""
+			content = """{"volunteerId": "${member("dev").id}", "projectRoleId": "${data.projectRole("Developer").id}"}"""
 		}.andExpect { status { isCreated() } }
 	}
 

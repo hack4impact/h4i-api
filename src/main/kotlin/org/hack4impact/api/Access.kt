@@ -9,7 +9,7 @@ import java.util.UUID
 class Access(private val jdbc: JdbcClient) {
 	fun isAdmin(): Boolean = authentication().authorities.any { it.authority == "ROLE_ADMIN" }
 
-	fun leads(code: String): Boolean = isAdmin() || check(
+	fun canSeeChapter(code: String): Boolean = isAdmin() || check(
 		"""
 		SELECT EXISTS (
 			SELECT 1 FROM leadership_assignments a JOIN chapters c ON c.id = a.chapter_id
@@ -20,7 +20,7 @@ class Access(private val jdbc: JdbcClient) {
 		"code" to code,
 	)
 
-	fun canManage(code: String, area: String): Boolean = isAdmin() || check(
+	fun canManageChapter(code: String, area: String): Boolean = isAdmin() || check(
 		"""
 		SELECT EXISTS (
 			SELECT 1 FROM leadership_assignments a
@@ -92,7 +92,7 @@ class Access(private val jdbc: JdbcClient) {
 		"projectId" to projectId,
 	)
 
-	fun canManageTeam(code: String, engagementId: UUID): Boolean = canManage(code, "projects") || check(
+	fun canManageTeam(code: String, engagementId: UUID): Boolean = canManageChapter(code, "projects") || check(
 		"""
 		SELECT EXISTS (
 			SELECT 1 FROM project_assignments a

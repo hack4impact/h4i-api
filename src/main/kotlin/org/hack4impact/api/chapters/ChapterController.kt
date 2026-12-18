@@ -38,26 +38,26 @@ class ChapterController(
 	@GetMapping
 	fun list(): List<Chapter> = chapters.findByDeletedAtIsNull()
 
-	@PreAuthorize("@access.leads(#code)")
+	@PreAuthorize("@access.canSeeChapter(#code)")
 	@GetMapping("/{code}")
 	fun get(@PathVariable code: String): Chapter = chapters.findByCodeOrThrow(code)
 
-	@PreAuthorize("@access.leads(#code)")
+	@PreAuthorize("@access.canSeeChapter(#code)")
 	@GetMapping("/{code}/volunteers")
 	fun volunteers(@PathVariable code: String): List<Volunteer> =
 		hideNotesUnlessManaged(code, volunteers.findCurrentMembers(chapters.findByCodeOrThrow(code).id!!))
 
-	@PreAuthorize("@access.leads(#code)")
+	@PreAuthorize("@access.canSeeChapter(#code)")
 	@GetMapping("/{code}/leaders")
 	fun leaders(@PathVariable code: String): List<Volunteer> =
 		hideNotesUnlessManaged(code, volunteers.findCurrentLeaders(chapters.findByCodeOrThrow(code).id!!))
 
-	@PreAuthorize("@access.leads(#code)")
+	@PreAuthorize("@access.canSeeChapter(#code)")
 	@GetMapping("/{code}/projects")
 	fun projects(@PathVariable code: String): List<Project> =
 		projects.findCurrentByChapterId(chapters.findByCodeOrThrow(code).id!!)
 
-	@PreAuthorize("@access.leads(#code)")
+	@PreAuthorize("@access.canSeeChapter(#code)")
 	@GetMapping("/{code}/partners")
 	fun partners(@PathVariable code: String): List<Partner> =
 		partners.findCurrentByChapterId(chapters.findByCodeOrThrow(code).id!!)
@@ -80,7 +80,7 @@ class ChapterController(
 		return chapters.save(chapter)
 	}
 
-	@PreAuthorize("@access.canManage(#code, 'chapter')")
+	@PreAuthorize("@access.canManageChapter(#code, 'chapter')")
 	@PutMapping("/{code}")
 	fun update(@PathVariable code: String, @Valid @RequestBody input: ChapterInput): Chapter {
 		requireInstitutionExists(input.academicInstitutionId)
@@ -118,7 +118,7 @@ class ChapterController(
 	}
 
 	private fun hideNotesUnlessManaged(code: String, list: List<Volunteer>): List<Volunteer> =
-		if (access.canManage(code, "volunteers")) list else list.map { it.copy(notes = null) }
+		if (access.canManageChapter(code, "volunteers")) list else list.map { it.copy(notes = null) }
 
 	private fun requireInstitutionExists(institutionId: UUID) {
 		if (!institutions.existsById(institutionId)) {
