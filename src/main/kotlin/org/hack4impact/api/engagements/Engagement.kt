@@ -2,6 +2,8 @@ package org.hack4impact.api.engagements
 
 import org.hack4impact.api.Source
 import org.hack4impact.api.chapters.Chapter
+import org.hack4impact.api.partners.PublicPartner
+import org.hack4impact.api.projects.PublicProject
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.LastModifiedDate
@@ -67,4 +69,12 @@ data class EngagementUpdate(
 	val status: EngagementStatus,
 	val startDate: LocalDate? = null,
 	val endDate: LocalDate? = null,
+)
+
+data class PublicEngagement(
+	val chapterCode: String,
+	val project: PublicProject?,
+	val partner: PublicPartner?,
+	val startDate: LocalDate?,
+	val endDate: LocalDate?,
 )
