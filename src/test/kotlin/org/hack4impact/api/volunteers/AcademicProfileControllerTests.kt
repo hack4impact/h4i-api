@@ -3,7 +3,6 @@ package org.hack4impact.api.volunteers
 import org.hack4impact.api.TestData
 import org.hack4impact.api.TestcontainersConfiguration
 import org.hack4impact.api.institutions.AcademicTerm
-import org.hack4impact.api.institutions.AcademicTermRepository
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -26,7 +25,6 @@ class AcademicProfileControllerTests(
 	@Autowired private val mvc: MockMvc,
 	@Autowired private val data: TestData,
 	@Autowired private val profiles: AcademicProfileRepository,
-	@Autowired private val terms: AcademicTermRepository,
 ) {
 	private lateinit var ada: Volunteer
 	private lateinit var spring27: AcademicTerm

@@ -46,6 +46,18 @@ interface VolunteerRepository : Repository<Volunteer, UUID> {
 		"""
 		SELECT v.* FROM volunteers v
 		WHERE v.deleted_at IS NULL AND EXISTS (
+			SELECT 1 FROM volunteer_accounts a
+			WHERE a.volunteer_id = v.id AND a.provider = 'google' AND a.source = 'registered'
+				AND a.external_id = :googleId
+		)
+		""",
+	)
+	fun findRegisteredByGoogleId(googleId: String): Volunteer?
+
+	@Query(
+		"""
+		SELECT v.* FROM volunteers v
+		WHERE v.deleted_at IS NULL AND EXISTS (
 			SELECT 1 FROM volunteer_memberships m
 			WHERE m.volunteer_id = v.id AND m.chapter_id = :chapterId AND m.end_date IS NULL
 		)

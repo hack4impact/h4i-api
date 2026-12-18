@@ -84,6 +84,15 @@ class ChapterControllerTests(
 	}
 
 	@Test
+	fun `a chapter with an open membership can't be deleted`() {
+		val membership = data.membership(data.chapter("gt"), data.volunteer("Ada"))
+		mvc.delete("/api/chapters/gt").andExpect { status { isConflict() } }
+
+		memberships.save(membership.copy(endDate = LocalDate.of(2026, 5, 15)))
+		mvc.delete("/api/chapters/gt").andExpect { status { isNoContent() } }
+	}
+
+	@Test
 	fun `lists the chapter's current volunteers and leaders`() {
 		val gt = data.chapter("gt")
 		val ada = data.volunteer("Ada")

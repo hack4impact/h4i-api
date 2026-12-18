@@ -2,6 +2,8 @@ package org.hack4impact.api.partners
 
 import org.hack4impact.api.TestData
 import org.hack4impact.api.TestcontainersConfiguration
+import org.hack4impact.api.engagements.EngagementRepository
+import org.hack4impact.api.engagements.EngagementStatus
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -15,12 +17,17 @@ import org.springframework.test.web.servlet.delete
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.post
 import org.springframework.test.web.servlet.put
+import java.time.LocalDate
 
 @Import(TestcontainersConfiguration::class, TestData::class)
 @SpringBootTest
 @AutoConfigureMockMvc
 @WithMockUser
-class PartnerControllerTests(@Autowired private val mvc: MockMvc, @Autowired private val data: TestData) {
+class PartnerControllerTests(
+	@Autowired private val mvc: MockMvc,
+	@Autowired private val data: TestData,
+	@Autowired private val engagements: EngagementRepository,
+) {
 	@BeforeEach
 	fun setUp() {
 		data.clear()
@@ -60,5 +67,15 @@ class PartnerControllerTests(@Autowired private val mvc: MockMvc, @Autowired pri
 
 		mvc.delete("/api/partners/${partner.id}")
 		create("""{"name": "LIBRARY", "status": "active"}""").andExpect { status { isCreated() } }
+	}
+
+	@Test
+	fun `a partner with an open engagement can't be deleted`() {
+		val foodBank = data.partner("Food Bank")
+		val engagement = data.engagement(data.chapter("umd"), data.project("Rise"), foodBank)
+		mvc.delete("/api/partners/${foodBank.id}").andExpect { status { isConflict() } }
+
+		engagements.save(engagement.copy(status = EngagementStatus.completed, endDate = LocalDate.of(2026, 5, 15)))
+		mvc.delete("/api/partners/${foodBank.id}").andExpect { status { isNoContent() } }
 	}
 }

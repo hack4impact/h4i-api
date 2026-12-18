@@ -41,6 +41,17 @@ interface ChapterRepository : Repository<Chapter, UUID> {
 
 	@Query(
 		"""
+		SELECT c.* FROM chapters c
+		WHERE c.deleted_at IS NULL AND EXISTS (
+			SELECT 1 FROM volunteer_memberships m
+			WHERE m.chapter_id = c.id AND m.volunteer_id = :volunteerId AND m.end_date IS NULL
+		)
+		""",
+	)
+	fun findCurrentByVolunteerId(volunteerId: UUID): Chapter?
+
+	@Query(
+		"""
 		SELECT EXISTS (SELECT 1 FROM volunteer_memberships WHERE chapter_id = :id AND end_date IS NULL)
 			OR EXISTS (SELECT 1 FROM leadership_assignments WHERE chapter_id = :id AND end_date IS NULL)
 			OR EXISTS (SELECT 1 FROM project_engagements WHERE chapter_id = :id AND end_date IS NULL)

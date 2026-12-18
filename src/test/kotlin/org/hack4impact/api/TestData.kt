@@ -108,16 +108,20 @@ class TestData(
 	fun leadershipRole(name: String): LeadershipRole =
 		leadershipRoles.save(LeadershipRole(name = name, areas = emptySet()))
 
-	fun leadershipAssignment(chapter: Chapter, volunteer: Volunteer, role: LeadershipRole): LeadershipAssignment =
-		leadershipAssignments.save(
-			LeadershipAssignment(
-				volunteerId = volunteer.id!!,
-				chapterId = chapter.id!!,
-				leadershipRoleId = role.id!!,
-				startDate = LocalDate.of(2026, 1, 15),
-				endDate = null,
-			),
-		)
+	fun leadershipAssignment(
+		chapter: Chapter,
+		volunteer: Volunteer,
+		role: LeadershipRole,
+		endDate: LocalDate? = null,
+	): LeadershipAssignment = leadershipAssignments.save(
+		LeadershipAssignment(
+			volunteerId = volunteer.id!!,
+			chapterId = chapter.id!!,
+			leadershipRoleId = role.id!!,
+			startDate = LocalDate.of(2026, 1, 15),
+			endDate = endDate,
+		),
+	)
 
 	fun partner(name: String): Partner = partners.save(
 		Partner(

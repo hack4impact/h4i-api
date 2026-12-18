@@ -174,6 +174,28 @@ These lists only support `GET`:
 | `/api/volunteers/{id}/projects`                                         | Current ones                 |
 | `/api/projects/{id}/engagements`                                        | Past and current engagements |
 
+`GET /api/me` returns the signed-in volunteer, or `404` if they haven't registered yet. `POST /api/register` registers them, taking their Google ID and email from the token:
+
+```json
+{
+  "firstName": "Ada",
+  "lastName": "Lovelace",
+  "type": "student",
+  "chapterCode": "umd",
+  "memberships": [
+    { "startTermId": "<id>", "endTermId": "<id>" },
+    { "startTermId": "<id>" }
+  ],
+  "academicProfile": {
+    "major": "Mathematics",
+    "degreeType": "BS",
+    "graduationTermId": "<id>"
+  }
+}
+```
+
+`type` is `student`, or `alumni` once the graduation term has ended. Each entry in `memberships` is one unbroken stretch in the chapter, with `endTermId` left out if they're still a member, and every term has to come from the chapter's institution. They can also send a `preferredName`, a `professionalProfile` with `employer` and `jobTitle`, their `github` and `linkedin` usernames, and a full `website` link.
+
 `PUT` replaces the whole item, so send every field. Optional fields you leave out are cleared.
 
 Deleting a volunteer, chapter, project or partner hides it but keeps the row. The API returns `409` if it still has memberships, assignments or engagements without an end date, so end those first. Deleting anything else removes the row.

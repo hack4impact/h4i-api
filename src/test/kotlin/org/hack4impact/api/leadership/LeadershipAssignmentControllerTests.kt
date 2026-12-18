@@ -22,12 +22,7 @@ import org.springframework.test.web.servlet.put
 @SpringBootTest
 @AutoConfigureMockMvc
 @WithMockUser
-class LeadershipAssignmentControllerTests(
-	@Autowired private val mvc: MockMvc,
-	@Autowired private val data: TestData,
-	@Autowired private val roles: LeadershipRoleRepository,
-	@Autowired private val assignments: LeadershipAssignmentRepository,
-) {
+class LeadershipAssignmentControllerTests(@Autowired private val mvc: MockMvc, @Autowired private val data: TestData) {
 	private lateinit var umd: Chapter
 	private lateinit var ada: Volunteer
 	private lateinit var director: LeadershipRole
