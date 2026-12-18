@@ -31,7 +31,7 @@ class JoinRequestControllerTests(
 	@Autowired private val mvc: MockMvc,
 	@Autowired private val data: TestData,
 	@Autowired private val chapters: ChapterRepository,
-	@Autowired private val requests: JoinRequestRepository,
+	@Autowired private val joinRequests: JoinRequestRepository,
 ) {
 	@Autowired private lateinit var events: ApplicationEvents
 
@@ -56,7 +56,7 @@ class JoinRequestControllerTests(
 			content = """{"firstName": "Ada", "lastName": "Lovelace", "personalEmail": "$personalEmail", "chapterCode": "$chapterCode"}"""
 		}
 
-	private fun pending(): UUID = requests.findAll().single().id!!
+	private fun pending(): UUID = joinRequests.findAll().single().id!!
 
 	private fun approve(id: UUID, orgEmail: String = "ada.lovelace@hack4impact.org") =
 		mvc.post("/api/chapters/umd/join-requests/$id/approve") {
@@ -126,7 +126,7 @@ class JoinRequestControllerTests(
 	}
 
 	@Test
-	fun `other chapters' leaders can't see requests`() {
+	fun `other chapters' leaders can't see joinRequests`() {
 		ask()
 		val other = jwt().jwt { it.subject("ada") }
 		val ada = data.volunteer("Ada")

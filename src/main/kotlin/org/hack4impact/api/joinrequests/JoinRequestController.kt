@@ -24,18 +24,18 @@ import java.util.UUID
 @PreAuthorize("@access.canManageChapter(#code, 'volunteers')")
 class JoinRequestController(
 	private val chapters: ChapterRepository,
-	private val requests: JoinRequestRepository,
+	private val joinRequests: JoinRequestRepository,
 	private val events: ApplicationEventPublisher,
 ) {
 	@GetMapping
 	fun list(@PathVariable code: String): List<JoinRequest> =
-		requests.findByChapterIdOrderByCreatedAt(chapters.findByCodeOrThrow(code).id!!)
+		joinRequests.findByChapterIdOrderByCreatedAt(chapters.findByCodeOrThrow(code).id!!)
 
 	@GetMapping("/{id}")
 	fun get(@PathVariable code: String, @PathVariable id: UUID): JoinRequest = findJoinRequest(code, id)
 
-	@Transactional
 	@PostMapping("/{id}/approve")
+	@Transactional
 	fun approve(
 		@PathVariable code: String,
 		@PathVariable id: UUID,
@@ -43,14 +43,14 @@ class JoinRequestController(
 		@AuthenticationPrincipal token: Jwt,
 	): JoinRequest {
 		val request = decide(findJoinRequest(code, id), JoinRequestStatus.approved, token)
-		val approved = requests.save(request.copy(orgEmail = approval.orgEmail.lowercase()))
+		val approved = joinRequests.save(request.copy(orgEmail = approval.orgEmail.lowercase()))
 		events.publishEvent(JoinRequestApproved(id))
 		return approved
 	}
 
 	@PostMapping("/{id}/reject")
 	fun reject(@PathVariable code: String, @PathVariable id: UUID, @AuthenticationPrincipal token: Jwt): JoinRequest =
-		requests.save(decide(findJoinRequest(code, id), JoinRequestStatus.rejected, token))
+		joinRequests.save(decide(findJoinRequest(code, id), JoinRequestStatus.rejected, token))
 
 	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping("/{id}/complete")
@@ -59,7 +59,7 @@ class JoinRequestController(
 		if (request.status != JoinRequestStatus.approved) {
 			throw ResponseStatusException(HttpStatus.CONFLICT, "Join request $id is ${request.status}, not approved")
 		}
-		return requests.save(request.copy(status = JoinRequestStatus.completed))
+		return joinRequests.save(request.copy(status = JoinRequestStatus.completed))
 	}
 
 	private fun decide(request: JoinRequest, status: JoinRequestStatus, token: Jwt): JoinRequest {
@@ -70,6 +70,6 @@ class JoinRequestController(
 	}
 
 	private fun findJoinRequest(code: String, id: UUID): JoinRequest =
-		requests.findByIdAndChapterId(id, chapters.findByCodeOrThrow(code).id!!)
+		joinRequests.findByIdAndChapterId(id, chapters.findByCodeOrThrow(code).id!!)
 			?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "No join request $id in $code")
 }

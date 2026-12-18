@@ -4,9 +4,9 @@ import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 
 @Component
-class JoinRequestCleanup(private val requests: JoinRequestRepository) {
+class JoinRequestCleanup(private val joinRequests: JoinRequestRepository) {
 	@Scheduled(cron = "@daily")
 	fun deleteOldRejections() {
-		requests.deleteOldRejections()
+		joinRequests.deleteOldRejections()
 	}
 }

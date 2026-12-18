@@ -23,9 +23,9 @@ data class JoinRequest(
 	val lastName: String,
 	val personalEmail: String,
 	val status: JoinRequestStatus,
-	val orgEmail: String? = null,
-	val decidedBy: String? = null,
-	val decidedAt: Instant? = null,
+	val orgEmail: String?,
+	val decidedBy: String?,
+	val decidedAt: Instant?,
 	@CreatedDate val createdAt: Instant? = null,
 	@LastModifiedDate val updatedAt: Instant? = null,
 )

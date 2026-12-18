@@ -47,7 +47,7 @@ class EngagementController(
 		requireReferencesExist(input.projectId, input.partnerId)
 		requireNotTaken(chapter.id!!, input.projectId, input.partnerId)
 		val engagement = Engagement(
-			chapterId = chapter.id!!,
+			chapterId = chapter.id,
 			projectId = input.projectId,
 			partnerId = input.partnerId,
 			status = input.status,

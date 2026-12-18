@@ -24,5 +24,5 @@ class GoogleConfiguration {
 	}
 
 	@Bean
-	fun accountProvisioning(requests: JoinRequestRepository, google: GoogleClient) = AccountProvisioning(requests, google)
+	fun accountProvisioning(joinRequests: JoinRequestRepository, google: GoogleClient) = AccountProvisioning(joinRequests, google)
 }

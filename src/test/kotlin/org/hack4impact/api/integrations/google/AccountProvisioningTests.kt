@@ -31,7 +31,7 @@ import java.time.Instant
 @SpringBootTest
 class AccountProvisioningTests(
 	@Autowired private val data: TestData,
-	@Autowired private val requests: JoinRequestRepository,
+	@Autowired private val joinRequests: JoinRequestRepository,
 ) {
 	private val user = "https://admin.googleapis.com/admin/directory/v1/users/ada%40hack4impact.org"
 	private lateinit var google: MockRestServiceServer
@@ -45,8 +45,8 @@ class AccountProvisioningTests(
 		google = MockRestServiceServer.bindTo(http).build()
 		val credentials = GoogleCredentials.create(AccessToken("token", null))
 		val client = GoogleClient(http.build(), credentials, "admin@hack4impact.org", "accounts@hack4impact.org")
-		provisioning = AccountProvisioning(requests, client)
-		request = requests.save(
+		provisioning = AccountProvisioning(joinRequests, client)
+		request = joinRequests.save(
 			JoinRequest(
 				chapterId = data.chapter("umd").id!!,
 				firstName = "Ada",
@@ -66,7 +66,7 @@ class AccountProvisioningTests(
 			.andRespond(withSuccess())
 	}
 
-	private fun status() = requests.findByIdOrNull(request.id!!)!!.status
+	private fun status() = joinRequests.findByIdOrNull(request.id!!)!!.status
 
 	@Test
 	fun `creates the account and emails a temporary password`() {

@@ -11,14 +11,14 @@ import java.security.SecureRandom
 import java.util.Base64
 
 class AccountProvisioning(
-	private val requests: JoinRequestRepository,
+	private val joinRequests: JoinRequestRepository,
 	private val google: GoogleClient,
 ) {
 	private val log = LoggerFactory.getLogger(javaClass)
 
 	@ApplicationModuleListener
 	fun on(event: JoinRequestApproved) {
-		val request = requests.findByIdOrNull(event.joinRequestId)
+		val request = joinRequests.findByIdOrNull(event.joinRequestId)
 		if (request?.status != JoinRequestStatus.approved) return
 		val email = request.orgEmail!!
 		val password = temporaryPassword()
@@ -34,7 +34,7 @@ class AccountProvisioning(
 			}
 		}
 		google.sendEmail(request.personalEmail, "Your Hack4Impact account", welcome(request, password))
-		requests.save(request.copy(status = JoinRequestStatus.completed))
+		joinRequests.save(request.copy(status = JoinRequestStatus.completed))
 	}
 
 	private fun temporaryPassword(): String =

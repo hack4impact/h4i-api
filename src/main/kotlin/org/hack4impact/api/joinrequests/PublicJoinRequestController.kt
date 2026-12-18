@@ -15,20 +15,23 @@ import org.springframework.web.server.ResponseStatusException
 @RequestMapping("/api/public/join-requests")
 class PublicJoinRequestController(
 	private val chapters: ChapterRepository,
-	private val requests: JoinRequestRepository,
+	private val joinRequests: JoinRequestRepository,
 ) {
 	@PostMapping
 	@ResponseStatus(HttpStatus.ACCEPTED)
 	fun create(@Valid @RequestBody input: JoinRequestInput) {
 		val chapter = chapters.findByCodeAndDeletedAtIsNull(input.chapterCode)?.takeIf { it.isPublic }
-			?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "No active chapter ${input.chapterCode}")
+			?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "No active or supported chapter ${input.chapterCode}")
 		val request = JoinRequest(
 			chapterId = chapter.id!!,
 			firstName = input.firstName,
 			lastName = input.lastName,
 			personalEmail = input.personalEmail.lowercase(),
 			status = JoinRequestStatus.pending,
+			orgEmail = null,
+			decidedBy = null,
+			decidedAt = null,
 		)
-		requests.save(request)
+		joinRequests.save(request)
 	}
 }
