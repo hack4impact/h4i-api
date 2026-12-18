@@ -3,6 +3,7 @@ package org.hack4impact.api.leadership
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.LastModifiedDate
+import org.springframework.data.jdbc.repository.query.Query
 import org.springframework.data.relational.core.mapping.Table
 import org.springframework.data.repository.ListCrudRepository
 import java.time.Instant
@@ -25,6 +26,15 @@ interface LeadershipAssignmentRepository : ListCrudRepository<LeadershipAssignme
 	fun findByChapterId(chapterId: UUID): List<LeadershipAssignment>
 
 	fun findByIdAndChapterId(id: UUID, chapterId: UUID): LeadershipAssignment?
+
+	@Query(
+		"""
+		SELECT * FROM leadership_assignments
+		WHERE volunteer_id = :volunteerId
+			AND start_date <= CURRENT_DATE AND (end_date IS NULL OR end_date >= CURRENT_DATE)
+		""",
+	)
+	fun findCurrentByVolunteerId(volunteerId: UUID): List<LeadershipAssignment>
 }
 
 data class LeadershipAssignmentInput(

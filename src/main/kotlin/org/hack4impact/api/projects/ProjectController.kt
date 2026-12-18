@@ -5,6 +5,7 @@ import org.hack4impact.api.Source
 import org.hack4impact.api.engagements.Engagement
 import org.hack4impact.api.engagements.EngagementRepository
 import org.springframework.http.HttpStatus
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -34,6 +35,7 @@ class ProjectController(
 	fun engagements(@PathVariable id: UUID): List<Engagement> =
 		engagements.findByProjectId(projects.findByIdOrThrow(id).id!!)
 
+	@PreAuthorize("@access.hasArea('projects')")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	fun create(@Valid @RequestBody input: ProjectInput): Project {
@@ -47,6 +49,7 @@ class ProjectController(
 		return projects.save(project)
 	}
 
+	@PreAuthorize("@access.canManageProject(#id)")
 	@PutMapping("/{id}")
 	fun update(@PathVariable id: UUID, @Valid @RequestBody input: ProjectInput): Project {
 		val project = projects.findByIdOrThrow(id).copy(
@@ -58,6 +61,7 @@ class ProjectController(
 		return projects.save(project)
 	}
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	fun delete(@PathVariable id: UUID) {

@@ -16,9 +16,11 @@ import org.hack4impact.api.institutions.AcademicTermRepository
 import org.hack4impact.api.institutions.Institution
 import org.hack4impact.api.institutions.InstitutionRepository
 import org.hack4impact.api.institutions.Season
+import org.hack4impact.api.leadership.LeadershipArea
 import org.hack4impact.api.leadership.LeadershipAssignment
 import org.hack4impact.api.leadership.LeadershipAssignmentRepository
 import org.hack4impact.api.leadership.LeadershipRole
+import org.hack4impact.api.leadership.LeadershipRoleArea
 import org.hack4impact.api.leadership.LeadershipRoleRepository
 import org.hack4impact.api.partners.Partner
 import org.hack4impact.api.partners.PartnerRepository
@@ -28,7 +30,10 @@ import org.hack4impact.api.projects.ProjectRepository
 import org.hack4impact.api.projects.ProjectRole
 import org.hack4impact.api.projects.ProjectRoleRepository
 import org.hack4impact.api.projects.ProjectStatus
+import org.hack4impact.api.volunteers.AccountProvider
 import org.hack4impact.api.volunteers.Volunteer
+import org.hack4impact.api.volunteers.VolunteerAccount
+import org.hack4impact.api.volunteers.VolunteerAccountRepository
 import org.hack4impact.api.volunteers.VolunteerRepository
 import org.hack4impact.api.volunteers.VolunteerStatus
 import org.hack4impact.api.volunteers.VolunteerType
@@ -51,9 +56,10 @@ class TestData(
 	private val assignments: AssignmentRepository,
 	private val leadershipRoles: LeadershipRoleRepository,
 	private val leadershipAssignments: LeadershipAssignmentRepository,
+	private val accounts: VolunteerAccountRepository,
 ) {
 	fun clear() {
-		jdbc.sql("TRUNCATE volunteers, addresses, academic_institutions, partners, projects, project_roles, leadership_roles, leadership_areas CASCADE").update()
+		jdbc.sql("TRUNCATE volunteers, addresses, academic_institutions, partners, projects, project_roles, leadership_roles CASCADE").update()
 	}
 
 	fun volunteer(firstName: String): Volunteer = volunteers.save(
@@ -65,6 +71,15 @@ class TestData(
 			status = VolunteerStatus.active,
 			source = Source.registered,
 			notes = null,
+		),
+	)
+
+	fun googleAccount(volunteer: Volunteer, googleId: String): VolunteerAccount = accounts.save(
+		VolunteerAccount(
+			volunteerId = volunteer.id!!,
+			provider = AccountProvider.google,
+			externalId = googleId,
+			source = Source.registered,
 		),
 	)
 
@@ -105,20 +120,21 @@ class TestData(
 		),
 	)
 
-	fun leadershipRole(name: String): LeadershipRole =
-		leadershipRoles.save(LeadershipRole(name = name, areas = emptySet()))
+	fun leadershipRole(name: String, vararg areas: LeadershipArea): LeadershipRole =
+		leadershipRoles.save(LeadershipRole(name = name, areas = areas.map(::LeadershipRoleArea).toSet()))
 
 	fun leadershipAssignment(
 		chapter: Chapter,
 		volunteer: Volunteer,
 		role: LeadershipRole,
+		startDate: LocalDate = LocalDate.of(2026, 1, 15),
 		endDate: LocalDate? = null,
 	): LeadershipAssignment = leadershipAssignments.save(
 		LeadershipAssignment(
 			volunteerId = volunteer.id!!,
 			chapterId = chapter.id!!,
 			leadershipRoleId = role.id!!,
-			startDate = LocalDate.of(2026, 1, 15),
+			startDate = startDate,
 			endDate = endDate,
 		),
 	)
@@ -141,7 +157,7 @@ class TestData(
 		Project(name = name, description = null, status = ProjectStatus.draft, source = Source.registered, notes = null),
 	)
 
-	fun role(name: String): ProjectRole = roles.save(ProjectRole(name = name, isLead = false))
+	fun role(name: String, isLead: Boolean = false): ProjectRole = roles.save(ProjectRole(name = name, isLead = isLead))
 
 	fun engagement(chapter: Chapter, project: Project, partner: Partner): Engagement = engagements.save(
 		Engagement(

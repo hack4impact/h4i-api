@@ -70,7 +70,8 @@ interface VolunteerRepository : Repository<Volunteer, UUID> {
 		SELECT v.* FROM volunteers v
 		WHERE v.deleted_at IS NULL AND EXISTS (
 			SELECT 1 FROM leadership_assignments a
-			WHERE a.volunteer_id = v.id AND a.chapter_id = :chapterId AND a.end_date IS NULL
+			WHERE a.volunteer_id = v.id AND a.chapter_id = :chapterId
+				AND a.start_date <= CURRENT_DATE AND (a.end_date IS NULL OR a.end_date >= CURRENT_DATE)
 		)
 		""",
 	)

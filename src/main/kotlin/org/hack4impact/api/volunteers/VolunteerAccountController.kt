@@ -3,6 +3,7 @@ package org.hack4impact.api.volunteers
 import jakarta.validation.Valid
 import org.hack4impact.api.Source
 import org.springframework.http.HttpStatus
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -21,13 +22,16 @@ class VolunteerAccountController(
 	private val volunteers: VolunteerRepository,
 	private val accounts: VolunteerAccountRepository,
 ) {
+	@PreAuthorize("@access.canSeeVolunteer(#volunteerId)")
 	@GetMapping
 	fun list(@PathVariable volunteerId: UUID): List<VolunteerAccount> =
 		accounts.findByVolunteerId(volunteers.findByIdOrThrow(volunteerId).id!!)
 
+	@PreAuthorize("@access.canSeeVolunteer(#volunteerId)")
 	@GetMapping("/{id}")
 	fun get(@PathVariable volunteerId: UUID, @PathVariable id: UUID): VolunteerAccount = findAccount(volunteerId, id)
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	fun create(@PathVariable volunteerId: UUID, @Valid @RequestBody input: VolunteerAccountInput): VolunteerAccount {
@@ -40,6 +44,7 @@ class VolunteerAccountController(
 		return accounts.save(account)
 	}
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@PutMapping("/{id}")
 	fun update(
 		@PathVariable volunteerId: UUID,
@@ -50,6 +55,7 @@ class VolunteerAccountController(
 		return accounts.save(account)
 	}
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	fun delete(@PathVariable volunteerId: UUID, @PathVariable id: UUID) {

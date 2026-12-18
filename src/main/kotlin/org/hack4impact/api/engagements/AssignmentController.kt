@@ -6,6 +6,7 @@ import org.hack4impact.api.projects.ProjectRoleRepository
 import org.hack4impact.api.volunteers.VolunteerRepository
 import org.hack4impact.api.volunteers.requireExists
 import org.springframework.http.HttpStatus
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -27,14 +28,17 @@ class AssignmentController(
 	private val volunteers: VolunteerRepository,
 	private val roles: ProjectRoleRepository,
 ) {
+	@PreAuthorize("@access.leads(#code) or @access.canManageTeam(#code, #engagementId)")
 	@GetMapping
 	fun list(@PathVariable code: String, @PathVariable engagementId: UUID): List<Assignment> =
 		assignments.findByProjectEngagementId(findEngagement(code, engagementId).id!!)
 
+	@PreAuthorize("@access.leads(#code) or @access.canManageTeam(#code, #engagementId)")
 	@GetMapping("/{id}")
 	fun get(@PathVariable code: String, @PathVariable engagementId: UUID, @PathVariable id: UUID): Assignment =
 		findAssignment(findEngagement(code, engagementId), id)
 
+	@PreAuthorize("@access.canManageTeam(#code, #engagementId)")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	fun create(
@@ -55,6 +59,7 @@ class AssignmentController(
 		return assignments.save(assignment)
 	}
 
+	@PreAuthorize("@access.canManageTeam(#code, #engagementId)")
 	@PutMapping("/{id}")
 	fun update(
 		@PathVariable code: String,
@@ -71,6 +76,7 @@ class AssignmentController(
 		return assignments.save(assignment)
 	}
 
+	@PreAuthorize("@access.canManageTeam(#code, #engagementId)")
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	fun delete(@PathVariable code: String, @PathVariable engagementId: UUID, @PathVariable id: UUID) {

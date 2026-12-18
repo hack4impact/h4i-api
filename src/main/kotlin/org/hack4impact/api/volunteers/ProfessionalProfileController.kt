@@ -2,6 +2,7 @@ package org.hack4impact.api.volunteers
 
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -20,13 +21,16 @@ class ProfessionalProfileController(
 	private val volunteers: VolunteerRepository,
 	private val profiles: ProfessionalProfileRepository,
 ) {
+	@PreAuthorize("@access.canSeeVolunteer(#volunteerId)")
 	@GetMapping
 	fun list(@PathVariable volunteerId: UUID): List<ProfessionalProfile> =
 		profiles.findByVolunteerId(volunteers.findByIdOrThrow(volunteerId).id!!)
 
+	@PreAuthorize("@access.canSeeVolunteer(#volunteerId)")
 	@GetMapping("/{id}")
 	fun get(@PathVariable volunteerId: UUID, @PathVariable id: UUID): ProfessionalProfile = findProfile(volunteerId, id)
 
+	@PreAuthorize("@access.canEditVolunteer(#volunteerId)")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	fun create(
@@ -41,6 +45,7 @@ class ProfessionalProfileController(
 		return profiles.save(profile)
 	}
 
+	@PreAuthorize("@access.canEditVolunteer(#volunteerId)")
 	@PutMapping("/{id}")
 	fun update(
 		@PathVariable volunteerId: UUID,
@@ -51,6 +56,7 @@ class ProfessionalProfileController(
 		return profiles.save(profile)
 	}
 
+	@PreAuthorize("@access.canEditVolunteer(#volunteerId)")
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	fun delete(@PathVariable volunteerId: UUID, @PathVariable id: UUID) {

@@ -1,5 +1,6 @@
 package org.hack4impact.api.registration
 
+import org.hack4impact.api.leadership.LeadershipArea
 import org.hack4impact.api.volunteers.VolunteerStatus
 import org.hack4impact.api.volunteers.VolunteerType
 import java.util.UUID
@@ -13,5 +14,12 @@ data class Me(
 	val status: VolunteerStatus,
 	val email: String,
 	val chapterCode: String?,
-	val leadershipRoles: List<String>,
+	val isAdmin: Boolean,
+	val leadership: List<CurrentLeadership>,
+)
+
+data class CurrentLeadership(
+	val chapterCode: String,
+	val role: String,
+	val areas: List<LeadershipArea>,
 )

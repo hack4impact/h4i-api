@@ -2,6 +2,7 @@ package org.hack4impact.api.projects
 
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -27,6 +28,7 @@ class ProjectArtifactController(
 	@GetMapping("/{id}")
 	fun get(@PathVariable projectId: UUID, @PathVariable id: UUID): ProjectArtifact = findArtifact(projectId, id)
 
+	@PreAuthorize("@access.canManageProject(#projectId)")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	fun create(@PathVariable projectId: UUID, @Valid @RequestBody input: ProjectArtifactInput): ProjectArtifact {
@@ -38,6 +40,7 @@ class ProjectArtifactController(
 		return artifacts.save(artifact)
 	}
 
+	@PreAuthorize("@access.canManageProject(#projectId)")
 	@PutMapping("/{id}")
 	fun update(
 		@PathVariable projectId: UUID,
@@ -45,6 +48,7 @@ class ProjectArtifactController(
 		@Valid @RequestBody input: ProjectArtifactInput,
 	): ProjectArtifact = artifacts.save(findArtifact(projectId, id).copy(type = input.type, link = input.link))
 
+	@PreAuthorize("@access.canManageProject(#projectId)")
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	fun delete(@PathVariable projectId: UUID, @PathVariable id: UUID) {

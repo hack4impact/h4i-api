@@ -2,6 +2,7 @@ package org.hack4impact.api.institutions
 
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -27,6 +28,7 @@ class AcademicTermController(
 	@GetMapping("/{id}")
 	fun get(@PathVariable institutionId: UUID, @PathVariable id: UUID): AcademicTerm = findTerm(institutionId, id)
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	fun create(@PathVariable institutionId: UUID, @Valid @RequestBody input: AcademicTermInput): AcademicTerm {
@@ -41,6 +43,7 @@ class AcademicTermController(
 		return terms.save(term)
 	}
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@PutMapping("/{id}")
 	fun update(
 		@PathVariable institutionId: UUID,
@@ -57,6 +60,7 @@ class AcademicTermController(
 		return terms.save(term)
 	}
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	fun delete(@PathVariable institutionId: UUID, @PathVariable id: UUID) {

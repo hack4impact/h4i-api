@@ -5,6 +5,7 @@ import org.hack4impact.api.chapters.Chapter
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.LastModifiedDate
+import org.springframework.data.jdbc.repository.query.Query
 import org.springframework.data.relational.core.mapping.Table
 import org.springframework.data.repository.ListCrudRepository
 import org.springframework.http.HttpStatus
@@ -35,6 +36,17 @@ interface EngagementRepository : ListCrudRepository<Engagement, UUID> {
 	fun findByProjectId(projectId: UUID): List<Engagement>
 
 	fun findByIdAndChapterId(id: UUID, chapterId: UUID): Engagement?
+
+	@Query(
+		"""
+		SELECT EXISTS (
+			SELECT 1 FROM project_engagements
+			WHERE chapter_id <> :chapterId AND end_date IS NULL
+				AND (project_id = :projectId OR partner_id = :partnerId)
+		)
+		""",
+	)
+	fun isTakenByAnotherChapter(chapterId: UUID, projectId: UUID?, partnerId: UUID?): Boolean
 }
 
 fun EngagementRepository.findInChapterOrThrow(chapter: Chapter, id: UUID): Engagement =

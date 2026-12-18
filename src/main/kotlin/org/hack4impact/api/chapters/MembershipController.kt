@@ -4,6 +4,7 @@ import org.hack4impact.api.Source
 import org.hack4impact.api.volunteers.VolunteerRepository
 import org.hack4impact.api.volunteers.requireExists
 import org.springframework.http.HttpStatus
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -23,13 +24,16 @@ class MembershipController(
 	private val memberships: MembershipRepository,
 	private val volunteers: VolunteerRepository,
 ) {
+	@PreAuthorize("@access.leads(#code)")
 	@GetMapping
 	fun list(@PathVariable code: String): List<Membership> =
 		memberships.findByChapterId(chapters.findByCodeOrThrow(code).id!!)
 
+	@PreAuthorize("@access.leads(#code)")
 	@GetMapping("/{id}")
 	fun get(@PathVariable code: String, @PathVariable id: UUID): Membership = findMembership(code, id)
 
+	@PreAuthorize("@access.canManage(#code, 'volunteers')")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	fun create(@PathVariable code: String, @RequestBody input: MembershipInput): Membership {
@@ -46,6 +50,7 @@ class MembershipController(
 		return memberships.save(membership)
 	}
 
+	@PreAuthorize("@access.canManage(#code, 'volunteers')")
 	@PutMapping("/{id}")
 	fun update(
 		@PathVariable code: String,
@@ -56,6 +61,7 @@ class MembershipController(
 		return memberships.save(membership)
 	}
 
+	@PreAuthorize("@access.canManage(#code, 'volunteers')")
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	fun delete(@PathVariable code: String, @PathVariable id: UUID) {

@@ -49,6 +49,7 @@ kotlin {
 tasks.withType<Test> {
 	useJUnitPlatform()
 	systemProperty("API_AUDIENCES", "h4i-api-test")
+	systemProperty("API_ADMINS", "admin@hack4impact.org")
 }
 
 tasks.named<Jar>("jar") {

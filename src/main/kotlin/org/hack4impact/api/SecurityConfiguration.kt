@@ -1,16 +1,21 @@
 package org.hack4impact.api
 
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.invoke
+import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.oauth2.core.OAuth2TokenValidator
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.security.oauth2.jwt.JwtClaimValidator
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter
 import org.springframework.security.web.SecurityFilterChain
 
 @Configuration
+@EnableMethodSecurity
 class SecurityConfiguration {
 	@Bean
 	fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
@@ -29,6 +34,15 @@ class SecurityConfiguration {
 			csrf { disable() }
 		}
 		return http.build()
+	}
+
+	@Bean
+	fun jwtAuthenticationConverter(@Value("\${api.admins}") admins: Set<String>) = JwtAuthenticationConverter().apply {
+		val emails = admins.map { it.lowercase() }
+		setJwtGrantedAuthoritiesConverter { jwt ->
+			val isAdmin = jwt.getClaimAsString("email")?.lowercase() in emails
+			if (isAdmin) listOf(SimpleGrantedAuthority("ROLE_ADMIN")) else emptyList()
+		}
 	}
 
 	@Bean

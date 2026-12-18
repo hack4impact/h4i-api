@@ -22,7 +22,7 @@ import java.time.LocalDate
 @Import(TestcontainersConfiguration::class, TestData::class)
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(roles = ["ADMIN"])
 class PartnerControllerTests(
 	@Autowired private val mvc: MockMvc,
 	@Autowired private val data: TestData,

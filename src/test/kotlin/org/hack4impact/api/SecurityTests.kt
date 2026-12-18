@@ -27,9 +27,9 @@ class SecurityTests(@Autowired private val mvc: MockMvc) {
 
 	@Test
 	fun `the API needs a token`() {
-		mvc.get("/api/volunteers").andExpect { status { isUnauthorized() } }
+		mvc.get("/api/projects").andExpect { status { isUnauthorized() } }
 		mvc.post("/api/public/chapters").andExpect { status { isUnauthorized() } }
-		mvc.get("/api/volunteers") { with(jwt()) }.andExpect { status { isOk() } }
+		mvc.get("/api/projects") { with(jwt()) }.andExpect { status { isOk() } }
 	}
 
 	@Test

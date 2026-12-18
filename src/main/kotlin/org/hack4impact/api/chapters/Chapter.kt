@@ -35,6 +35,8 @@ data class Chapter(
 interface ChapterRepository : Repository<Chapter, UUID> {
 	fun save(chapter: Chapter): Chapter
 
+	fun findById(id: UUID): Chapter?
+
 	fun findByDeletedAtIsNull(): List<Chapter>
 
 	fun findByCodeAndDeletedAtIsNull(code: String): Chapter?

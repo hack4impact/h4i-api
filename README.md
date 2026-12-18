@@ -29,7 +29,7 @@ Create your settings file:
 cp .env.example .env
 ```
 
-In `.env`, set `API_AUDIENCES` to the [Google OAuth client ID](https://console.cloud.google.com/apis/credentials) that sign-in tokens must be issued to. If you are working on `h4i-web` for example, you'll want the development client ID for that app. If you're just working on the public paths, you can leave the example value. Separate multiple client IDs with commas.
+In `.env`, set `API_AUDIENCES` to the [Google OAuth client ID](https://console.cloud.google.com/apis/credentials) that sign-in tokens must be issued to. If you are working on `h4i-web` for example, you'll want the development client ID for that app. If you're just working on the public paths, you can leave the example value. Separate multiple client IDs with commas. To use the paths that only Central Admins can, add your email to `API_ADMINS`.
 
 Start PostgreSQL, pgAdmin and the API:
 
@@ -100,6 +100,7 @@ Put `deploy/compose.yml` in a folder on the server, next to a `.env` file with t
 | --------------- | ---------------------------------------------------------------------------- |
 | `DB_PASSWORD`   | Database password                                                            |
 | `API_AUDIENCES` | Google client IDs, separated by commas                                       |
+| `API_ADMINS`    | Central Admins' emails, separated by commas                                  |
 | `API_TAG`       | Optional image tag, `main` by default. Use a commit SHA to pin or roll back. |
 | `API_PORT`      | Optional local port, `8082` by default                                       |
 
@@ -117,87 +118,12 @@ There is a pgAdmin instance of the Postgres database that you can access. You'll
 
 ## API
 
-Requests and responses are JSON. Errors use the [problem details](https://www.rfc-editor.org/rfc/rfc9457) format. If a request breaks a database rule, `constraint` names the rule when the database reports one.
+The full reference is at `/swagger-ui.html`, where you can try requests with a Google ID token, and the OpenAPI spec it's built from is at `/v3/api-docs`. Requests and responses are JSON, and errors use the [problem details](https://www.rfc-editor.org/rfc/rfc9457) format, with `constraint` naming the database rule a request broke. `/actuator/health/readiness` shows whether the API is ready, and `/actuator/info` shows its version.
 
-`/actuator/health/readiness` shows whether the API is ready, and `/actuator/info` shows its version.
+The paths under `/api/public` need no token and only show `active` and `supported` chapters, `approved` projects, and partners that aren't `suspended`. Every other path needs a Google ID token from a verified `@hack4impact.org` account, issued to a client ID in `API_AUDIENCES` and sent as `Authorization: Bearer <token>`.
 
-The full reference is at `/swagger-ui.html`, where you can try requests with a Google ID token, and the OpenAPI spec it's built from is at `/v3/api-docs`.
+What you can do depends on who you are. Central Admins, listed in `API_ADMINS`, can do everything. Chapter leaders can see their chapter and change the parts their role's areas cover (`chapter`, `volunteers`, `projects`, `partners`, `mentors` or `finance`), project leads manage their project and its team, and volunteers can see and edit their own details. Only Central Admins and those who manage a volunteer can see the volunteer's notes. A request you aren't allowed to make returns `403`.
 
-### Public paths
+After signing in, an app calls `GET /api/me` to find out who the person is and what they lead. A `404` means they haven't registered yet, which they do with `POST /api/register`.
 
-These only support `GET` and don't need a token.
-
-| Path                                                        | Fields                                                                                   |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `/api/public/chapters`, `/api/public/chapters/{code}`       | `id`, `code`, `name`, `academicInstitutionId`, `status`, `website`, `email`, `foundedOn` |
-| `/api/public/chapters/{code}/projects`                      | Same as projects                                                                         |
-| `/api/public/chapters/{code}/partners`                      | Same as partners                                                                         |
-| `/api/public/projects`, `/api/public/projects/{id}`         | `id`, `name`, `description`                                                              |
-| `/api/public/projects/{id}/artifacts`                       | `id`, `type`, `link`                                                                     |
-| `/api/public/partners`, `/api/public/partners/{id}`         | `id`, `name`, `description`, `website`                                                   |
-| `/api/public/institutions`, `/api/public/institutions/{id}` | `id`, `name`                                                                             |
-
-They show `active` and `supported` chapters, `approved` projects, and partners that aren't `suspended`.
-
-### Signed-in paths
-
-These need a Google ID token from a verified `@hack4impact.org` account, sent as `Authorization: Bearer <token>`. The token must be issued to a client ID in `API_AUDIENCES`.
-
-Each path below is a list that supports `GET` and `POST`. Add `/{id}` for one item, which supports `GET`, `PUT` and `DELETE`. Chapters use their `code` instead of an ID.
-
-| Path                                                | Notes                                                       |
-| --------------------------------------------------- | ----------------------------------------------------------- |
-| `/api/volunteers`                                   |                                                             |
-| `/api/volunteers/{id}/emails`                       |                                                             |
-| `/api/volunteers/{id}/accounts`                     |                                                             |
-| `/api/volunteers/{id}/academic-profiles`            |                                                             |
-| `/api/volunteers/{id}/professional-profiles`        |                                                             |
-| `/api/chapters`                                     |                                                             |
-| `/api/chapters/{code}/memberships`                  | Past and current                                            |
-| `/api/chapters/{code}/leadership-assignments`       | Past and current                                            |
-| `/api/chapters/{code}/engagements`                  | Past and current. Links a chapter to a project and partner. |
-| `/api/chapters/{code}/engagements/{id}/assignments` | Past and current. Links a volunteer to an engagement.       |
-| `/api/projects`                                     |                                                             |
-| `/api/projects/{id}/artifacts`                      |                                                             |
-| `/api/project-roles`                                |                                                             |
-| `/api/partners`                                     |                                                             |
-| `/api/partners/{id}/contacts`                       |                                                             |
-| `/api/institutions`                                 |                                                             |
-| `/api/institutions/{id}/terms`                      |                                                             |
-| `/api/addresses`                                    |                                                             |
-| `/api/leadership-roles`                             | `areas` is a list of leadership area IDs                    |
-| `/api/leadership-areas`                             |                                                             |
-
-These lists only support `GET`:
-
-| Path                                                                    | Shows                        |
-| ----------------------------------------------------------------------- | ---------------------------- |
-| `/api/chapters/{code}/volunteers`, `/leaders`, `/projects`, `/partners` | Current ones                 |
-| `/api/volunteers/{id}/projects`                                         | Current ones                 |
-| `/api/projects/{id}/engagements`                                        | Past and current engagements |
-
-`GET /api/me` returns the signed-in volunteer, or `404` if they haven't registered yet. `POST /api/register` registers them, taking their Google ID and email from the token:
-
-```json
-{
-  "firstName": "Ada",
-  "lastName": "Lovelace",
-  "type": "student",
-  "chapterCode": "umd",
-  "memberships": [
-    { "startTermId": "<id>", "endTermId": "<id>" },
-    { "startTermId": "<id>" }
-  ],
-  "academicProfile": {
-    "major": "Mathematics",
-    "degreeType": "BS",
-    "graduationTermId": "<id>"
-  }
-}
-```
-
-`type` is `student`, or `alumni` once the graduation term has ended. Each entry in `memberships` is one unbroken stretch in the chapter, with `endTermId` left out if they're still a member, and every term has to come from the chapter's institution. They can also send a `preferredName`, a `professionalProfile` with `employer` and `jobTitle`, their `github` and `linkedin` usernames, and a full `website` link.
-
-`PUT` replaces the whole item, so send every field. Optional fields you leave out are cleared.
-
-Deleting a volunteer, chapter, project or partner hides it but keeps the row. The API returns `409` if it still has memberships, assignments or engagements without an end date, so end those first. Deleting anything else removes the row.
+`PUT` replaces the whole item, so any optional field you leave out is cleared. Deleting a volunteer, chapter, project or partner hides it but keeps the row, and returns `409` while it still has memberships, assignments or engagements without an end date.

@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.put
 @Import(TestcontainersConfiguration::class, TestData::class)
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(roles = ["ADMIN"])
 class AcademicProfileControllerTests(
 	@Autowired private val mvc: MockMvc,
 	@Autowired private val data: TestData,

@@ -5,6 +5,7 @@ import org.hack4impact.api.Source
 import org.hack4impact.api.addresses.AddressRepository
 import org.hack4impact.api.addresses.requireExists
 import org.springframework.http.HttpStatus
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -30,6 +31,7 @@ class PartnerController(
 	@GetMapping("/{id}")
 	fun get(@PathVariable id: UUID): Partner = partners.findByIdOrThrow(id)
 
+	@PreAuthorize("@access.hasArea('partners')")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	fun create(@Valid @RequestBody input: PartnerInput): Partner {
@@ -48,6 +50,7 @@ class PartnerController(
 		return partners.save(partner)
 	}
 
+	@PreAuthorize("@access.canManagePartner(#id)")
 	@PutMapping("/{id}")
 	fun update(@PathVariable id: UUID, @Valid @RequestBody input: PartnerInput): Partner {
 		addresses.requireExists(input.addressId)
@@ -64,6 +67,7 @@ class PartnerController(
 		return partners.save(partner)
 	}
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	fun delete(@PathVariable id: UUID) {

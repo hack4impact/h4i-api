@@ -5,6 +5,7 @@ import org.hack4impact.api.chapters.findByCodeOrThrow
 import org.hack4impact.api.volunteers.VolunteerRepository
 import org.hack4impact.api.volunteers.requireExists
 import org.springframework.http.HttpStatus
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -25,13 +26,16 @@ class LeadershipAssignmentController(
 	private val volunteers: VolunteerRepository,
 	private val roles: LeadershipRoleRepository,
 ) {
+	@PreAuthorize("@access.leads(#code)")
 	@GetMapping
 	fun list(@PathVariable code: String): List<LeadershipAssignment> =
 		assignments.findByChapterId(chapters.findByCodeOrThrow(code).id!!)
 
+	@PreAuthorize("@access.leads(#code)")
 	@GetMapping("/{id}")
 	fun get(@PathVariable code: String, @PathVariable id: UUID): LeadershipAssignment = findAssignment(code, id)
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	fun create(@PathVariable code: String, @RequestBody input: LeadershipAssignmentInput): LeadershipAssignment {
@@ -48,6 +52,7 @@ class LeadershipAssignmentController(
 		return assignments.save(assignment)
 	}
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@PutMapping("/{id}")
 	fun update(
 		@PathVariable code: String,
@@ -63,6 +68,7 @@ class LeadershipAssignmentController(
 		return assignments.save(assignment)
 	}
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	fun delete(@PathVariable code: String, @PathVariable id: UUID) {

@@ -23,7 +23,7 @@ import java.util.UUID
 @Import(TestcontainersConfiguration::class, TestData::class)
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(roles = ["ADMIN"])
 class VolunteerControllerTests(
 	@Autowired private val mvc: MockMvc,
 	@Autowired private val data: TestData,

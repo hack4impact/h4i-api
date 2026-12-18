@@ -8,6 +8,7 @@ import org.hack4impact.api.chapters.ChapterStatus
 import org.hack4impact.api.institutions.AcademicTerm
 import org.hack4impact.api.institutions.AcademicTermRepository
 import org.hack4impact.api.institutions.Season
+import org.hack4impact.api.leadership.LeadershipArea
 import org.hack4impact.api.volunteers.VolunteerRepository
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
@@ -17,6 +18,7 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
+import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
@@ -36,6 +38,7 @@ class RegistrationControllerTests(
 ) {
 	private val today = LocalDate.now()
 	private val ada = jwt().jwt { it.subject("1122334455").claim("email", "Ada@hack4impact.org") }
+	private val admin = jwt().authorities(SimpleGrantedAuthority("ROLE_ADMIN"))
 
 	private lateinit var umd: Chapter
 	private lateinit var first: AcademicTerm
@@ -108,9 +111,10 @@ class RegistrationControllerTests(
 			status { isOk() }
 			jsonPath("$.firstName") { value("Ada") }
 			jsonPath("$.chapterCode") { value("umd") }
-			jsonPath("$.leadershipRoles.length()") { value(0) }
+			jsonPath("$.isAdmin") { value(false) }
+			jsonPath("$.leadership.length()") { value(0) }
 		}
-		mvc.get("/api/chapters/umd/memberships") { with(ada) }.andExpect {
+		mvc.get("/api/chapters/umd/memberships") { with(admin) }.andExpect {
 			jsonPath("$.length()") { value(2) }
 			jsonPath("$[?(@.startDate == '${first.startDate}' && @.endDate == '${first.endDate}')]") { isNotEmpty() }
 			jsonPath("$[?(@.startDate == '${current.startDate}' && @.endDate == null)]") { isNotEmpty() }
@@ -130,17 +134,21 @@ class RegistrationControllerTests(
 	}
 
 	@Test
-	fun `me lists only current leadership roles`() {
+	fun `me lists only current leadership`() {
 		register().andExpect { status { isCreated() } }
 		val volunteer = volunteers.findByDeletedAtIsNull().single()
-		data.leadershipAssignment(umd, volunteer, data.leadershipRole("Director"))
+		val director = data.leadershipRole("Director", LeadershipArea.volunteers, LeadershipArea.chapter)
+		data.leadershipAssignment(umd, volunteer, director)
 		data.leadershipAssignment(umd, volunteer, data.leadershipRole("Treasurer"), endDate = today.plusDays(1))
 		data.leadershipAssignment(umd, volunteer, data.leadershipRole("Recruiter"), endDate = today.minusDays(1))
 
 		mvc.get("/api/me") { with(ada) }.andExpect {
-			jsonPath("$.leadershipRoles.length()") { value(2) }
-			jsonPath("$.leadershipRoles[0]") { value("Director") }
-			jsonPath("$.leadershipRoles[1]") { value("Treasurer") }
+			jsonPath("$.leadership.length()") { value(2) }
+			jsonPath("$.leadership[0].chapterCode") { value("umd") }
+			jsonPath("$.leadership[0].role") { value("Director") }
+			jsonPath("$.leadership[0].areas[0]") { value("chapter") }
+			jsonPath("$.leadership[0].areas[1]") { value("volunteers") }
+			jsonPath("$.leadership[1].role") { value("Treasurer") }
 		}
 	}
 

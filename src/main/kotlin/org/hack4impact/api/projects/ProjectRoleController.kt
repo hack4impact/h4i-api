@@ -3,6 +3,7 @@ package org.hack4impact.api.projects
 import jakarta.validation.Valid
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -24,15 +25,18 @@ class ProjectRoleController(private val roles: ProjectRoleRepository) {
 	@GetMapping("/{id}")
 	fun get(@PathVariable id: UUID): ProjectRole = findRole(id)
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	fun create(@Valid @RequestBody input: ProjectRoleInput): ProjectRole =
 		roles.save(ProjectRole(name = input.name, isLead = input.isLead))
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@PutMapping("/{id}")
 	fun update(@PathVariable id: UUID, @Valid @RequestBody input: ProjectRoleInput): ProjectRole =
 		roles.save(findRole(id).copy(name = input.name, isLead = input.isLead))
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	fun delete(@PathVariable id: UUID) {

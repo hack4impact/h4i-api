@@ -3,6 +3,7 @@ package org.hack4impact.api.addresses
 import jakarta.validation.Valid
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -24,6 +25,7 @@ class AddressController(private val addresses: AddressRepository) {
 	@GetMapping("/{id}")
 	fun get(@PathVariable id: UUID): Address = findAddress(id)
 
+	@PreAuthorize("@access.hasArea('partners')")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	fun create(@Valid @RequestBody input: AddressInput): Address {
@@ -39,6 +41,7 @@ class AddressController(private val addresses: AddressRepository) {
 		return addresses.save(address)
 	}
 
+	@PreAuthorize("@access.hasArea('partners')")
 	@PutMapping("/{id}")
 	fun update(@PathVariable id: UUID, @Valid @RequestBody input: AddressInput): Address {
 		val address = findAddress(id).copy(
@@ -53,6 +56,7 @@ class AddressController(private val addresses: AddressRepository) {
 		return addresses.save(address)
 	}
 
+	@PreAuthorize("@access.hasArea('partners')")
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	fun delete(@PathVariable id: UUID) {

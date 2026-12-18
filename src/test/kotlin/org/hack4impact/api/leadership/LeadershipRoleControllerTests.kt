@@ -19,60 +19,36 @@ import org.springframework.test.web.servlet.put
 @Import(TestcontainersConfiguration::class, TestData::class)
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(roles = ["ADMIN"])
 class LeadershipRoleControllerTests(
 	@Autowired private val mvc: MockMvc,
 	@Autowired private val data: TestData,
-	@Autowired private val areas: LeadershipAreaRepository,
 	@Autowired private val roles: LeadershipRoleRepository,
 ) {
-	private lateinit var finance: LeadershipArea
-	private lateinit var outreach: LeadershipArea
-
 	@BeforeEach
 	fun setUp() {
 		data.clear()
-		finance = areas.save(LeadershipArea(name = "Finance"))
-		outreach = areas.save(LeadershipArea(name = "Outreach"))
-	}
-
-	@Test
-	fun `creates, reads, updates and deletes a leadership area`() {
-		mvc.post("/api/leadership-areas") {
-			contentType = MediaType.APPLICATION_JSON
-			content = """{"name": "Recruiting"}"""
-		}.andExpect { status { isCreated() } }
-
-		mvc.get("/api/leadership-areas").andExpect { jsonPath("$.length()") { value(3) } }
-
-		mvc.put("/api/leadership-areas/${finance.id}") {
-			contentType = MediaType.APPLICATION_JSON
-			content = """{"name": "Finance and budget"}"""
-		}.andExpect { jsonPath("$.name") { value("Finance and budget") } }
-
-		mvc.delete("/api/leadership-areas/${finance.id}").andExpect { status { isNoContent() } }
-		mvc.get("/api/leadership-areas/${finance.id}").andExpect { status { isNotFound() } }
 	}
 
 	@Test
 	fun `creates, reads, updates and deletes a leadership role with its areas`() {
 		mvc.post("/api/leadership-roles") {
 			contentType = MediaType.APPLICATION_JSON
-			content = """{"name": "Co-director", "areas": ["${finance.id}", "${outreach.id}"]}"""
+			content = """{"name": "Executive Director", "areas": ["chapter", "volunteers"]}"""
 		}.andExpect {
 			status { isCreated() }
 			jsonPath("$.areas.length()") { value(2) }
 		}
-		val role = roles.save(LeadershipRole(name = "Treasurer", areas = setOf(LeadershipRoleArea(finance.id!!))))
+		val role = roles.save(LeadershipRole(name = "Treasurer", areas = setOf(LeadershipRoleArea(LeadershipArea.finance))))
 
 		mvc.get("/api/leadership-roles").andExpect { jsonPath("$.length()") { value(2) } }
 
 		mvc.put("/api/leadership-roles/${role.id}") {
 			contentType = MediaType.APPLICATION_JSON
-			content = """{"name": "Treasurer", "areas": ["${outreach.id}"]}"""
+			content = """{"name": "Treasurer", "areas": ["partners"]}"""
 		}.andExpect {
 			jsonPath("$.areas.length()") { value(1) }
-			jsonPath("$.areas[0]") { value(outreach.id.toString()) }
+			jsonPath("$.areas[0]") { value("partners") }
 		}
 
 		mvc.delete("/api/leadership-roles/${role.id}").andExpect { status { isNoContent() } }
@@ -80,10 +56,10 @@ class LeadershipRoleControllerTests(
 	}
 
 	@Test
-	fun `a role's areas must exist`() {
+	fun `areas come from a fixed list`() {
 		mvc.post("/api/leadership-roles") {
 			contentType = MediaType.APPLICATION_JSON
-			content = """{"name": "Director", "areas": ["00000000-0000-0000-0000-000000000000"]}"""
+			content = """{"name": "Director", "areas": ["outreach"]}"""
 		}.andExpect { status { isBadRequest() } }
 	}
 }

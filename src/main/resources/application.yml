@@ -13,6 +13,9 @@ spring:
           issuer-uri: https://accounts.google.com
           audiences: ${API_AUDIENCES}
 
+api:
+  admins: ${API_ADMINS:}
+
 info:
   app:
     version: ${API_VERSION:dev}
