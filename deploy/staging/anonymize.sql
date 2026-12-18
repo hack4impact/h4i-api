@@ -24,4 +24,15 @@ UPDATE addresses SET name = NULL, line1 = NULL, line2 = NULL;
 UPDATE chapters SET notes = NULL;
 UPDATE projects SET notes = NULL;
 
+DO $$
+BEGIN
+	IF to_regclass('join_requests') IS NOT NULL THEN
+		DELETE FROM join_requests;
+	END IF;
+	IF to_regclass('event_publication') IS NOT NULL THEN
+		DELETE FROM event_publication;
+	END IF;
+END
+$$;
+
 COMMIT;

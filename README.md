@@ -124,6 +124,6 @@ The paths under `/api/public` need no token and only show `active` and `supporte
 
 What you can do depends on who you are. Central Admins, listed in `API_ADMINS`, can do everything. Chapter leaders can see their chapter and change the parts their role's areas cover (`chapter`, `volunteers`, `projects`, `partners`, `mentors` or `finance`), project leads manage their project and its team, and volunteers can see and edit their own details. Only Central Admins and those who manage a volunteer can see the volunteer's notes. A request you aren't allowed to make returns `403`.
 
-After signing in, an app calls `GET /api/me` to find out who the person is and what they lead. A `404` means they haven't registered yet, which they do with `POST /api/register`.
+Someone new asks for a `@hack4impact.org` account with `POST /api/public/join-requests`, and a leader of their chapter with the `volunteers` area approves it with the new address. After signing in, an app calls `GET /api/me` to find out who the person is and what they lead. A `404` means they haven't registered yet, which they do with `POST /api/me`.
 
 `PUT` replaces the whole item, so any optional field you leave out is cleared. Deleting a volunteer, chapter, project or partner hides it but keeps the row, and returns `409` while it still has memberships, assignments or engagements without an end date.

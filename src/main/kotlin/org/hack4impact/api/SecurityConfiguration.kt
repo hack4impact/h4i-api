@@ -22,6 +22,7 @@ class SecurityConfiguration {
 		http {
 			authorizeHttpRequests {
 				authorize(HttpMethod.GET, "/api/public/**", permitAll)
+				authorize(HttpMethod.POST, "/api/public/join-requests", permitAll)
 				authorize("/actuator/health/**", permitAll)
 				authorize("/actuator/info", permitAll)
 				authorize("/error", permitAll)
