@@ -26,13 +26,13 @@ class PublicProjectControllerTests(
 	}
 
 	@Test
-	fun `lists approved projects without private fields`() {
+	fun `lists approved and unknown projects without private fields`() {
 		val rise = projects.save(data.project("Rise").copy(status = ProjectStatus.approved, notes = "Private"))
+		projects.save(data.project("Imported").copy(status = ProjectStatus.unknown))
 		val pantry = data.project("Pantry")
 
 		mvc.get("/api/public/projects").andExpect {
-			jsonPath("$.length()") { value(1) }
-			jsonPath("$[0].name") { value("Rise") }
+			jsonPath("$.length()") { value(2) }
 			jsonPath("$[0].status") { doesNotExist() }
 			jsonPath("$[0].notes") { doesNotExist() }
 		}

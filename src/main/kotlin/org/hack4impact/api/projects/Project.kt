@@ -82,6 +82,6 @@ data class PublicProject(
 )
 
 val Project.isPublic: Boolean
-	get() = status == ProjectStatus.approved
+	get() = status in setOf(ProjectStatus.approved, ProjectStatus.unknown)
 
 fun Project.toPublic() = PublicProject(id = id!!, name = name, description = description)
