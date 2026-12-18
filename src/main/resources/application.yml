@@ -12,9 +12,20 @@ spring:
         jwt:
           issuer-uri: https://accounts.google.com
           audiences: ${API_AUDIENCES}
+  modulith:
+    events:
+      completion-mode: delete
+      republish-outstanding-events-on-restart: true
 
 api:
   admins: ${API_ADMINS:}
+
+integrations:
+  google:
+    enabled: ${GOOGLE_ENABLED:false}
+    credentials: ${GOOGLE_CREDENTIALS:}
+    admin: ${GOOGLE_ADMIN:}
+    sender: ${GOOGLE_SENDER:}
 
 info:
   app:
@@ -32,3 +43,6 @@ management:
   info:
     env:
       enabled: true
+
+server:
+  forward-headers-strategy: native
