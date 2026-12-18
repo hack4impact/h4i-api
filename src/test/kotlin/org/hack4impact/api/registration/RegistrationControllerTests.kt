@@ -75,7 +75,7 @@ class RegistrationControllerTests(
 		graduationTermId: UUID? = future.id,
 		memberships: String = stretch(current),
 		github: String = "ada",
-	) = mvc.post("/api/register") {
+	) = mvc.post("/api/me") {
 		with(ada)
 		contentType = MediaType.APPLICATION_JSON
 		content = """

@@ -38,7 +38,7 @@ import java.time.LocalDate
 import java.util.UUID
 
 @RestController
-@RequestMapping("/api/register")
+@RequestMapping("/api/me")
 class RegistrationController(
 	private val volunteers: VolunteerRepository,
 	private val emails: VolunteerEmailRepository,

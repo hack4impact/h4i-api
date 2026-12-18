@@ -17,7 +17,7 @@ class OpenApiTests(@Autowired private val mvc: MockMvc) {
 		mvc.get("/v3/api-docs").andExpect {
 			status { isOk() }
 			jsonPath("$.info.title") { value("H4I Data API") }
-			jsonPath("$.paths['/api/register'].post") { exists() }
+			jsonPath("$.paths['/api/me'].post") { exists() }
 			jsonPath("$.paths['/api/public/chapters'].get.security") { isEmpty() }
 		}
 	}
