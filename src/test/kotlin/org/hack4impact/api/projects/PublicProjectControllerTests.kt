@@ -41,15 +41,18 @@ class PublicProjectControllerTests(
 	}
 
 	@Test
-	fun `lists an approved project's artifacts`() {
+	fun `includes each project's artifacts`() {
 		val rise = projects.save(data.project("Rise").copy(status = ProjectStatus.approved))
-		val pantry = data.project("Pantry")
+		projects.save(data.project("Imported").copy(status = ProjectStatus.unknown))
 		artifacts.save(ProjectArtifact(projectId = rise.id!!, type = ArtifactType.live, link = "https://rise.org"))
 
-		mvc.get("/api/public/projects/${rise.id}/artifacts").andExpect {
-			jsonPath("$.length()") { value(1) }
-			jsonPath("$[0].link") { value("https://rise.org") }
+		mvc.get("/api/public/projects").andExpect {
+			jsonPath("$[?(@.name == 'Rise')].artifacts[0].link") { value("https://rise.org") }
+			jsonPath("$[?(@.name == 'Imported')].artifacts.length()") { value(0) }
 		}
-		mvc.get("/api/public/projects/${pantry.id}/artifacts").andExpect { status { isNotFound() } }
+		mvc.get("/api/public/projects/${rise.id}").andExpect {
+			jsonPath("$.artifacts[0].type") { value("live") }
+			jsonPath("$.artifacts[0].id") { doesNotExist() }
+		}
 	}
 }

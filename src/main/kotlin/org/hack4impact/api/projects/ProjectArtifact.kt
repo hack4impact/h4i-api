@@ -24,6 +24,8 @@ data class ProjectArtifact(
 interface ProjectArtifactRepository : ListCrudRepository<ProjectArtifact, UUID> {
 	fun findByProjectId(projectId: UUID): List<ProjectArtifact>
 
+	fun findByProjectIdIn(projectIds: Collection<UUID>): List<ProjectArtifact>
+
 	fun findByIdAndProjectId(id: UUID, projectId: UUID): ProjectArtifact?
 }
 
@@ -32,10 +34,6 @@ data class ProjectArtifactInput(
 	@field:NotBlank val link: String,
 )
 
-data class PublicProjectArtifact(
-	val id: UUID,
-	val type: ArtifactType,
-	val link: String,
-)
+data class PublicProjectArtifact(val type: ArtifactType, val link: String)
 
-fun ProjectArtifact.toPublic() = PublicProjectArtifact(id = id!!, type = type, link = link)
+fun ProjectArtifact.toPublic() = PublicProjectArtifact(type = type, link = link)

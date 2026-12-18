@@ -4,6 +4,7 @@ import org.hack4impact.api.partners.PartnerRepository
 import org.hack4impact.api.partners.PublicPartner
 import org.hack4impact.api.partners.isPublic
 import org.hack4impact.api.partners.toPublic
+import org.hack4impact.api.projects.ProjectArtifactRepository
 import org.hack4impact.api.projects.ProjectRepository
 import org.hack4impact.api.projects.PublicProject
 import org.hack4impact.api.projects.isPublic
@@ -20,6 +21,7 @@ import org.springframework.web.server.ResponseStatusException
 class PublicChapterController(
 	private val chapters: ChapterRepository,
 	private val projects: ProjectRepository,
+	private val artifacts: ProjectArtifactRepository,
 	private val partners: PartnerRepository,
 ) {
 	@GetMapping
@@ -30,7 +32,7 @@ class PublicChapterController(
 
 	@GetMapping("/{code}/projects")
 	fun projects(@PathVariable code: String): List<PublicProject> =
-		projects.findCurrentByChapterId(findChapter(code).id!!).filter { it.isPublic }.map { it.toPublic() }
+		projects.findCurrentByChapterId(findChapter(code).id!!).filter { it.isPublic }.toPublic(artifacts)
 
 	@GetMapping("/{code}/partners")
 	fun partners(@PathVariable code: String): List<PublicPartner> =

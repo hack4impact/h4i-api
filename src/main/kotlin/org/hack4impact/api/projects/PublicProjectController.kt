@@ -15,14 +15,10 @@ class PublicProjectController(
 	private val artifacts: ProjectArtifactRepository,
 ) {
 	@GetMapping
-	fun list(): List<PublicProject> = projects.findByDeletedAtIsNull().filter { it.isPublic }.map { it.toPublic() }
+	fun list(): List<PublicProject> = projects.findByDeletedAtIsNull().filter { it.isPublic }.toPublic(artifacts)
 
 	@GetMapping("/{id}")
-	fun get(@PathVariable id: UUID): PublicProject = findProject(id).toPublic()
-
-	@GetMapping("/{id}/artifacts")
-	fun artifacts(@PathVariable id: UUID): List<PublicProjectArtifact> =
-		artifacts.findByProjectId(findProject(id).id!!).map { it.toPublic() }
+	fun get(@PathVariable id: UUID): PublicProject = findProject(id).toPublic(artifacts.findByProjectId(id))
 
 	private fun findProject(id: UUID): Project =
 		projects.findByIdAndDeletedAtIsNull(id)?.takeIf { it.isPublic }

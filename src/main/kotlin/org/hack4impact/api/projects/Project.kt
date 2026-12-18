@@ -79,9 +79,16 @@ data class PublicProject(
 	val id: UUID,
 	val name: String,
 	val description: String?,
+	val artifacts: List<PublicProjectArtifact>,
 )
 
 val Project.isPublic: Boolean
 	get() = status in setOf(ProjectStatus.approved, ProjectStatus.unknown)
 
-fun Project.toPublic() = PublicProject(id = id!!, name = name, description = description)
+fun Project.toPublic(artifacts: List<ProjectArtifact>) =
+	PublicProject(id = id!!, name = name, description = description, artifacts = artifacts.map { it.toPublic() })
+
+fun List<Project>.toPublic(artifacts: ProjectArtifactRepository): List<PublicProject> {
+	val byProject = artifacts.findByProjectIdIn(map { it.id!! }).groupBy { it.projectId }
+	return map { it.toPublic(byProject[it.id].orEmpty()) }
+}
