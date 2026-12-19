@@ -153,9 +153,9 @@ class AccessTests(
 	}
 
 	@Test
-	fun `only admins change leadership, org emails and a chapter's status`() {
+	fun `only admins change leadership, org emails, addresses and a chapter's status`() {
 		val bob = member("bob")
-		leader("ada", LeadershipArea.chapter, LeadershipArea.volunteers)
+		leader("ada", LeadershipArea.chapter, LeadershipArea.volunteers, LeadershipArea.partners)
 		fun addEmail(type: String) = mvc.post("/api/volunteers/${bob.id}/emails") {
 			with(signedInAs("bob"))
 			contentType = MediaType.APPLICATION_JSON
@@ -175,6 +175,11 @@ class AccessTests(
 			with(signedInAs("ada"))
 			contentType = MediaType.APPLICATION_JSON
 			content = """{"volunteerId": "${bob.id}", "leadershipRoleId": "${data.leadershipRole("Director").id}"}"""
+		}.andExpect { status { isForbidden() } }
+		mvc.post("/api/addresses") {
+			with(signedInAs("ada"))
+			contentType = MediaType.APPLICATION_JSON
+			content = """{"regionCode": "MD", "postalCode": "20742", "countryCode": "US"}"""
 		}.andExpect { status { isForbidden() } }
 	}
 

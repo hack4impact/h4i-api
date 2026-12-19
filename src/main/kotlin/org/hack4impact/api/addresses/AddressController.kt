@@ -25,7 +25,7 @@ class AddressController(private val addresses: AddressRepository) {
 	@GetMapping("/{id}")
 	fun get(@PathVariable id: UUID): Address = findAddress(id)
 
-	@PreAuthorize("@access.hasArea('partners')")
+	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	fun create(@Valid @RequestBody input: AddressInput): Address {
@@ -41,7 +41,7 @@ class AddressController(private val addresses: AddressRepository) {
 		return addresses.save(address)
 	}
 
-	@PreAuthorize("@access.hasArea('partners')")
+	@PreAuthorize("hasRole('ADMIN')")
 	@PutMapping("/{id}")
 	fun update(@PathVariable id: UUID, @Valid @RequestBody input: AddressInput): Address {
 		val address = findAddress(id).copy(
@@ -56,7 +56,7 @@ class AddressController(private val addresses: AddressRepository) {
 		return addresses.save(address)
 	}
 
-	@PreAuthorize("@access.hasArea('partners')")
+	@PreAuthorize("hasRole('ADMIN')")
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	fun delete(@PathVariable id: UUID) {

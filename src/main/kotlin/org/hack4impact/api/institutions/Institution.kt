@@ -1,6 +1,10 @@
 package org.hack4impact.api.institutions
 
 import jakarta.validation.constraints.NotBlank
+import org.hack4impact.api.addresses.Address
+import org.hack4impact.api.addresses.AddressRepository
+import org.hack4impact.api.addresses.PublicAddress
+import org.hack4impact.api.addresses.toPublic
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.LastModifiedDate
@@ -34,6 +38,12 @@ data class InstitutionInput(
 data class PublicInstitution(
 	val id: UUID,
 	val name: String,
+	val address: PublicAddress?,
 )
 
-fun Institution.toPublic() = PublicInstitution(id = id!!, name = name)
+fun Institution.toPublic(address: Address?) = PublicInstitution(id = id!!, name = name, address = address?.toPublic())
+
+fun List<Institution>.toPublic(addresses: AddressRepository): List<PublicInstitution> {
+	val byId = addresses.findAllById(mapNotNull { it.addressId }).associateBy { it.id }
+	return map { it.toPublic(byId[it.addressId]) }
+}

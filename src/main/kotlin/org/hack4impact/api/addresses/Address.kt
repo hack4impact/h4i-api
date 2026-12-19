@@ -42,3 +42,23 @@ data class AddressInput(
 	@field:NotBlank val postalCode: String,
 	val countryCode: String,
 )
+
+data class PublicAddress(
+	val name: String?,
+	val line1: String?,
+	val line2: String?,
+	val city: String?,
+	val regionCode: String,
+	val postalCode: String,
+	val countryCode: String,
+)
+
+fun Address.toPublic() = PublicAddress(
+	name = name,
+	line1 = line1,
+	line2 = line2,
+	city = city,
+	regionCode = regionCode,
+	postalCode = postalCode,
+	countryCode = countryCode,
+)
